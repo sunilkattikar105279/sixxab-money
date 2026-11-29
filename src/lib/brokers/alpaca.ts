@@ -4,9 +4,10 @@ import type { Broker, BrokerOrder, SwingOrder } from './types';
 // ALPACA_TRADING_URL=https://api.alpaca.markets is set deliberately. Trading keys can differ from the data keys:
 // ALPACA_TRADING_KEY_ID / ALPACA_TRADING_SECRET_KEY, falling back to ALPACA_KEY_ID / ALPACA_SECRET_KEY.
 
-const url = () => process.env.ALPACA_TRADING_URL ?? 'https://paper-api.alpaca.markets';
-const keyId = () => process.env.ALPACA_TRADING_KEY_ID ?? process.env.ALPACA_KEY_ID ?? '';
-const secret = () => process.env.ALPACA_TRADING_SECRET_KEY ?? process.env.ALPACA_SECRET_KEY ?? '';
+// A blank or unset URL always means paper. Real money only with exactly https://api.alpaca.markets.
+const url = () => (process.env.ALPACA_TRADING_URL ?? '').trim().replace(/\/+$/, '') === 'https://api.alpaca.markets' ? 'https://api.alpaca.markets' : 'https://paper-api.alpaca.markets';
+const keyId = () => (process.env.ALPACA_TRADING_KEY_ID || process.env.ALPACA_KEY_ID || '').trim();
+const secret = () => (process.env.ALPACA_TRADING_SECRET_KEY || process.env.ALPACA_SECRET_KEY || '').trim();
 export const alpacaConfigured = () => !!keyId() && !!secret();
 export const alpacaIsPaper = () => url().includes('paper-api');
 

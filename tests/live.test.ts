@@ -36,3 +36,13 @@ describe('reconcile and marks', () => {
     expect(equityMarks(runs, '2026-11-27', 4990)).toEqual({ peak: 5100, dayStart: 5000 });
   });
 });
+
+import { alpacaIsPaper } from '@/lib/brokers/alpaca';
+describe('alpaca account mode', () => {
+  it('treats unset, blank or unknown URLs as paper; only the exact live URL is real money', () => {
+    const prev = process.env.ALPACA_TRADING_URL;
+    for (const v of [undefined, '', '  ', 'paper', 'https://paper-api.alpaca.markets']) { if (v === undefined) delete process.env.ALPACA_TRADING_URL; else process.env.ALPACA_TRADING_URL = v; expect(alpacaIsPaper()).toBe(true); }
+    process.env.ALPACA_TRADING_URL = 'https://api.alpaca.markets/'; expect(alpacaIsPaper()).toBe(false);
+    if (prev === undefined) delete process.env.ALPACA_TRADING_URL; else process.env.ALPACA_TRADING_URL = prev;
+  });
+});

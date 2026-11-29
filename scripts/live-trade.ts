@@ -108,6 +108,11 @@ async function main() {
     }
   }
 
+  if (!acct && !simulated) {
+    say('Stopping: could not read the broker account, so no new orders this run.');
+    await logRun(db, broker.name, broker.paper, null, null, 0, brokerErrors, 0, [], log);
+    return;
+  }
   const live = rows.filter((r) => r.status === 'open' || r.status === 'pending');
   const mismatches = simulated ? [] : reconcile(live.filter((r) => r.status === 'open'), positions);
   mismatches.forEach((m) => say(`RECONCILE: ${m}`));
