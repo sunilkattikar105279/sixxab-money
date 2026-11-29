@@ -46,3 +46,22 @@ describe('alpaca account mode', () => {
     if (prev === undefined) delete process.env.ALPACA_TRADING_URL; else process.env.ALPACA_TRADING_URL = prev;
   });
 });
+
+import { trailStop, coreTopUp } from '@/lib/live';
+import { sizeOrder } from '@/lib/risk';
+describe('v2: core, trailing, one share', () => {
+  it('trails only after 1R and never lowers the stop', () => {
+    expect(trailStop({ fill: 100, initStop: 95, stop: 95, best: 104 })).toBeNull();
+    expect(trailStop({ fill: 100, initStop: 95, stop: 95, best: 110 })).toBe(102.5);
+    expect(trailStop({ fill: 100, initStop: 95, stop: 103, best: 110 })).toBeNull();
+  });
+  it('tops up the core only when it is more than 10% short', () => {
+    expect(coreTopUp({ target: 3500, heldQty: 0, price: 716, cash: 5000 })).toBe(4);
+    expect(coreTopUp({ target: 3500, heldQty: 5, price: 716, cash: 5000 })).toBe(0);
+    expect(coreTopUp({ target: 3500, heldQty: 4, price: 716, cash: 100 })).toBe(0);
+  });
+  it('allows one share when its risk is within 1% of equity', () => {
+    expect(sizeOrder({ equity: 5000, entry: 900, stop: 860, riskPct: 0.5, capitalLeft: 5000, cash: 5000 })).toBe(1);
+    expect(sizeOrder({ equity: 5000, entry: 900, stop: 800, riskPct: 0.5, capitalLeft: 5000, cash: 5000 })).toBe(0);
+  });
+});

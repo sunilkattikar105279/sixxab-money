@@ -47,5 +47,16 @@ export function alpacaBroker(): Broker {
       return j.id;
     },
     async order(id) { try { return toOrder(await call<AOrder>(`/v2/orders/${id}`)); } catch { return null; } },
+    async buyMarket(symbol, qty) {
+      const j = await call<{ id: string }>('/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: symbol.replace('.', '/'), qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: `sx-core-${symbol}-${Date.now()}` }) });
+      return j.id;
+    },
+    async moveStop(t) {
+      if (!t.orderId) throw new Error('no bracket id');
+      const parent = await call<{ legs?: { id: string; type: string; status: string }[] }>(`/v2/orders/${t.orderId}?nested=true`);
+      const leg = (parent.legs ?? []).find((l) => (l.type === 'stop' || l.type === 'stop_limit') && !['filled', 'canceled', 'expired'].includes(l.status));
+      if (!leg) throw new Error('no open stop leg');
+      await call(`/v2/orders/${leg.id}`, { method: 'PATCH', body: JSON.stringify({ stop_price: t.stop.toFixed(2) }) });
+    },
   };
 }

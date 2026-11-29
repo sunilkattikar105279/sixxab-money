@@ -16,6 +16,7 @@ export interface PlanInput {
   committed: number;            // money in our open positions and pending orders
   ordersToday: number;
   openPositions: number;
+  trail?: boolean;              // trailing stop: send a far take-profit (10R) so winners can run
 }
 
 export interface PlannedOrder extends SwingOrder { score: number; reasons: string[] }
@@ -33,7 +34,7 @@ export function planEntries(x: PlanInput): Plan {
     if (qty < 1) { blocked.push({ symbol: s.symbol, reasons: ['position would be under 1 share within the limits'] }); continue; }
     const g = gate({ limits: x.limits, killSwitch: x.killSwitch, equity: x.equity, peakEquity: x.peakEquity, dayStartEquity: x.dayStartEquity, ordersToday, openPositions, committed, orderValue: qty * s.entry });
     if (!g.allow) { blocked.push({ symbol: s.symbol, reasons: g.reasons }); continue; }
-    orders.push({ symbol: s.symbol, qty, entry: s.entry, stop: s.stop, target: s.target, score: s.score, reasons: s.reasons.slice(0, 4) });
+    orders.push({ symbol: s.symbol, qty, entry: s.entry, stop: s.stop, target: x.trail ? Math.round((s.entry + 10 * (s.entry - s.stop)) * 100) / 100 : s.target, score: s.score, reasons: s.reasons.slice(0, 4) });
     committed += qty * s.entry; cash -= qty * s.entry; ordersToday++; openPositions++;
   }
   return { orders, blocked };
@@ -57,4 +58,19 @@ export function equityMarks(runs: { run_on: string; equity: number | null }[], t
   const firstToday = eq.find((r) => r.run_on === today);
   const before = [...eq].reverse().find((r) => r.run_on < today);
   return { peak, dayStart: firstToday?.equity ?? before?.equity ?? now };
+}
+
+/** Trailing stop: once the best close is startR × risk above the fill, the stop follows it at distR × risk. Returns the new stop or null. */
+export function trailStop(t: { fill: number; initStop: number; stop: number; best: number }, startR = 1, distR = 1.5): number | null {
+  const r = t.fill - t.initStop;
+  if (r <= 0 || t.best - t.fill < startR * r) return null;
+  const ns = Math.round((t.best - distR * r) * 100) / 100;
+  return ns > t.stop ? ns : null;
+}
+
+/** Shares to buy to bring the index core up to its target; tops up only when it is more than 10% short. */
+export function coreTopUp(o: { target: number; heldQty: number; price: number; cash: number }): number {
+  const held = o.heldQty * o.price;
+  if (o.price <= 0 || held >= 0.9 * o.target) return 0;
+  return Math.max(0, Math.floor(Math.min(o.target - held, o.cash) / o.price));
 }

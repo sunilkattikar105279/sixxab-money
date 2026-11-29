@@ -17,4 +17,8 @@ export interface Broker {
   /** Adds the stop-and-target exit after a fill where the broker does not do it in one step (Kite GTT OCO). Returns the exit id. */
   protect?(o: SwingOrder & { lastPrice: number }): Promise<string>;
   order(id: string): Promise<BrokerOrder | null>;
+  /** Market buy for the index core (whole shares, day order). */
+  buyMarket(symbol: string, qty: number): Promise<string>;
+  /** Move the stop of a protected swing position up (trailing stop). */
+  moveStop(t: { orderId: string | null; exitId: string | null; symbol: string; qty: number; stop: number; target: number; lastPrice: number }): Promise<void>;
 }

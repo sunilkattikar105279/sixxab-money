@@ -27,9 +27,9 @@ export async function kiteSession(requestToken: string): Promise<{ accessToken: 
 
 export function kiteBroker(accessToken: string, opts: { paper?: boolean } = {}): Broker {
   const auth = { 'X-Kite-Version': '3', Authorization: `token ${process.env.KITE_API_KEY}:${accessToken}` };
-  async function call<T>(path: string, form?: Record<string, string>): Promise<T> {
+  async function call<T>(path: string, form?: Record<string, string>, method = 'POST'): Promise<T> {
     const res = await fetch(`${BASE}${path}`, form
-      ? { method: 'POST', headers: { ...auth, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form), signal: AbortSignal.timeout(15_000) }
+      ? { method, headers: { ...auth, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form), signal: AbortSignal.timeout(15_000) }
       : { headers: auth, signal: AbortSignal.timeout(15_000) });
     const j = (await res.json().catch(() => ({}))) as { data?: T; message?: string };
     if (!res.ok || j.data === undefined) throw new Error(`Kite ${path}: ${j.message ?? res.status}`);
@@ -67,6 +67,22 @@ export function kiteBroker(accessToken: string, opts: { paper?: boolean } = {}):
       ];
       const r = await call<{ trigger_id: number }>('/gtt/triggers', { type: 'two-leg', condition: JSON.stringify(condition), orders: JSON.stringify(orders) });
       return `gtt:${r.trigger_id}`;
+    },
+    async buyMarket(symbol, qty) {
+      if (paper) refuse();
+      const r = await call<{ order_id: string }>('/orders/regular', { tradingsymbol: sym(symbol), exchange: 'NSE', transaction_type: 'BUY', order_type: 'MARKET', quantity: String(qty), product: 'CNC', validity: 'DAY' });
+      return r.order_id;
+    },
+    async moveStop(t) {
+      if (paper) refuse();
+      if (!t.exitId?.startsWith('gtt:')) throw new Error('no GTT to modify');
+      const s = sym(t.symbol);
+      const condition = { exchange: 'NSE', tradingsymbol: s, trigger_values: [tick(t.stop), tick(t.target)], last_price: t.lastPrice };
+      const orders = [
+        { exchange: 'NSE', tradingsymbol: s, transaction_type: 'SELL', quantity: t.qty, order_type: 'LIMIT', product: 'CNC', price: tick(t.stop * 0.995) },
+        { exchange: 'NSE', tradingsymbol: s, transaction_type: 'SELL', quantity: t.qty, order_type: 'LIMIT', product: 'CNC', price: tick(t.target) },
+      ];
+      await call(`/gtt/triggers/${t.exitId.slice(4)}`, { type: 'two-leg', condition: JSON.stringify(condition), orders: JSON.stringify(orders) }, 'PUT');
     },
     async order(id) {
       try {

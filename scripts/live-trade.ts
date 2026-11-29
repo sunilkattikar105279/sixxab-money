@@ -8,7 +8,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { alpacaBroker, alpacaConfigured } from '../src/lib/brokers/alpaca';
 import { kiteBroker, kiteConfigured } from '../src/lib/brokers/kite';
 import type { Broker } from '../src/lib/brokers/types';
-import { planEntries, reconcile, equityMarks } from '../src/lib/live';
+import { planEntries, reconcile, equityMarks, trailStop, coreTopUp } from '../src/lib/live';
+import { gate } from '../src/lib/risk';
 import { DEFAULT_LIMITS, type LiveLimits } from '../src/lib/risk';
 import { getBars } from '../src/lib/providers';
 import type { Setup } from '../src/lib/screener';
@@ -25,9 +26,15 @@ const limits: LiveLimits = {
   paperDays: DEFAULT_LIMITS.paperDays,
 };
 const MIN_SCORE = num(process.env.LIVE_MIN_SCORE, 7);
+// v2 (Sunil, Nov 28): 70% index core + 30% swing slice with a trailing stop, the version that tested best.
+const CORE_PCT = num(process.env.LIVE_CORE_PCT, 70);
+const CORE_SYMBOL = (process.env.LIVE_CORE_SYMBOL || (market === 'US' ? 'SPY' : 'NIFTYBEES')).trim();
+const TRAIL = (process.env.LIVE_TRAIL ?? 'true').trim().toLowerCase() !== 'false';
+const SWING_RISK_PCT = num(process.env.LIVE_SWING_RISK_PCT, 1); // % of the swing slice, as in the backtest
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: market === 'IN' ? 'Asia/Kolkata' : 'America/New_York' }).format(new Date());
 
-interface Row { id: number; symbol: string; status: string; qty: number; entry: number; stop: number; target: number; fill_price: number | null; broker_order_id: string | null; broker_exit_id: string | null; created_on: string }
+interface Row { id: number; symbol: string; status: string; qty: number; entry: number; stop: number; target: number; fill_price: number | null; broker_order_id: string | null; broker_exit_id: string | null; created_on: string; init_stop: number | null; best: number | null; kind: string | null }
+const lastClose = async (sym: string) => { try { const b = await getBars(market, sym, '1d', 7); return b.at(-1)?.c ?? null; } catch { return null; } };
 
 async function main() {
   const flag = (v: string | undefined) => (v ?? '').trim().replace(/^"|"$/g, '').toLowerCase() === 'true';
@@ -47,7 +54,7 @@ async function main() {
     if (!tok || !fresh) { say('Kite token missing or from an earlier day: open money.sixxab.com/api/broker/kite/login to sign in for today.'); await logRun(db, 'kite-paper', true, null, null, 0, 1, 0, [], log); return; }
     broker = kiteBroker(tok.access_token, { paper: process.env.KITE_LIVE !== 'true' });
   }
-  say(`${broker.name} · ${broker.paper ? 'PAPER' : 'REAL MONEY'} · cap ${limits.capitalCap} · risk ${limits.riskPct}%/trade`);
+  say(`${broker.name} · ${broker.paper ? 'PAPER' : 'REAL MONEY'} · cap ${limits.capitalCap} · core ${CORE_PCT}% ${CORE_SYMBOL} · swing risk ${SWING_RISK_PCT}% of slice · trailing ${TRAIL ? 'on' : 'off'}`);
 
   const [acct, positions, rowsRes, runsRes] = await Promise.all([
     broker.account().catch((e) => { brokerErrors++; say(`account: ${e.message}`); return null; }),
@@ -55,12 +62,14 @@ async function main() {
     db.from('live_trades').select('*').eq('broker', broker.name).in('status', ['pending', 'open']),
     db.from('live_runs').select('run_on, equity').eq('broker', broker.name).order('run_at', { ascending: true }).limit(500),
   ]);
+  const schema = await db.from('live_trades').select('kind, init_stop, best').limit(1);
+  if (schema.error) { say(`Stopping: database not ready (${schema.error.message}). Run supabase/migrations/0011 and 0012 in the Supabase SQL Editor.`); return; }
   const rows = (rowsRes.data ?? []) as Row[];
   const simulated = broker.name === 'kite-paper';
 
   // Prices for simulated fills (India paper) and for marking exits.
   const closes: Record<string, number> = {};
-  const need = new Set(rows.map((r) => r.symbol));
+  const need = new Set([...rows.map((r) => r.symbol), CORE_SYMBOL]);
 
   // 1) Sync status.
   for (const r of rows) {
@@ -80,7 +89,7 @@ async function main() {
         await db.from('live_trades').update({ status: o.status.includes('reject') ? 'rejected' : o.status.includes('expir') ? 'expired' : 'cancelled', closed_on: today, updated_at: new Date().toISOString() }).eq('id', r.id);
         r.status = 'cancelled'; say(`${r.symbol}: entry ${o.status}`);
       }
-    } else if (r.status === 'open' && !held) {
+    } else if (r.status === 'open' && !held && r.kind !== 'core') {
       // Stop or target executed at the broker: mark closed at the last known price.
       let px = r.fill_price ?? r.entry;
       try { const b = await getBars(market, r.symbol, '1d', 5); px = b.at(-1)?.c ?? px; } catch { /* keep fill */ }
@@ -88,6 +97,20 @@ async function main() {
       const pnl = Math.round(r.qty * (exit - (r.fill_price ?? r.entry)) * 100) / 100;
       await db.from('live_trades').update({ status: 'closed', exit_price: exit, exit_reason: exit === r.stop ? 'stop' : exit === r.target ? 'target' : 'closed at broker', pnl, closed_on: today, updated_at: new Date().toISOString() }).eq('id', r.id);
       r.status = 'closed'; say(`${r.symbol}: closed at ${exit} (${pnl >= 0 ? '+' : ''}${pnl})`);
+    }
+  }
+
+  // Trailing stop on open swing trades (real brokers): move the broker's stop up as the best close rises.
+  if (TRAIL && !simulated) {
+    for (const r of rows.filter((x) => x.status === 'open' && x.kind !== 'core' && x.fill_price != null)) {
+      const px = await lastClose(r.symbol); if (px === null) continue;
+      const best = Math.max(r.best ?? r.fill_price!, px);
+      const ns = trailStop({ fill: r.fill_price!, initStop: r.init_stop ?? r.stop, stop: r.stop, best });
+      if (ns !== null) {
+        const ok = await broker.moveStop({ orderId: r.broker_order_id, exitId: r.broker_exit_id, symbol: r.symbol, qty: r.qty, stop: ns, target: r.target, lastPrice: px }).then(() => true).catch((e) => { brokerErrors++; say(`${r.symbol}: trailing stop not moved: ${e.message}`); return false; });
+        if (ok) { await db.from('live_trades').update({ stop: ns, best, updated_at: new Date().toISOString() }).eq('id', r.id); say(`${r.symbol}: stop trailed to ${ns}`); r.stop = ns; }
+      } else if (best !== r.best) await db.from('live_trades').update({ best }).eq('id', r.id);
+      r.best = best;
     }
   }
 
@@ -100,7 +123,13 @@ async function main() {
         if (p <= r.stop) { await db.from('live_trades').update({ status: 'cancelled', closed_on: today, exit_reason: 'setup broke before fill' }).eq('id', r.id); r.status = 'cancelled'; }
         else if (p <= r.entry * 1.005) { await db.from('live_trades').update({ status: 'open', fill_price: Math.min(p, r.entry), opened_on: today }).eq('id', r.id); r.status = 'open'; r.fill_price = Math.min(p, r.entry); say(`${r.symbol}: paper fill ${r.qty} at ${r.fill_price}`); }
         else if ((Date.parse(today) - Date.parse(r.created_on)) / 864e5 > 30) { await db.from('live_trades').update({ status: 'expired', closed_on: today }).eq('id', r.id); r.status = 'expired'; }
-      } else if (r.status === 'open' && (p <= r.stop || p >= r.target)) {
+      } else if (r.status === 'open' && r.kind !== 'core' && TRAIL && r.fill_price != null) {
+        const best = Math.max(r.best ?? r.fill_price, p);
+        const ns = trailStop({ fill: r.fill_price, initStop: r.init_stop ?? r.stop, stop: r.stop, best });
+        await db.from('live_trades').update({ best, ...(ns !== null ? { stop: ns } : {}) }).eq('id', r.id);
+        r.best = best; if (ns !== null) { r.stop = ns; say(`${r.symbol}: paper stop trailed to ${ns}`); }
+      }
+      if (r.status === 'open' && r.kind !== 'core' && (p <= r.stop || p >= r.target)) {
         const exit = p <= r.stop ? p : r.target, pnl = Math.round(r.qty * (exit - (r.fill_price ?? r.entry)) * 0.997 * 100) / 100; // ~0.15% per side costs
         await db.from('live_trades').update({ status: 'closed', exit_price: exit, exit_reason: p <= r.stop ? 'stop' : 'target', pnl, closed_on: today }).eq('id', r.id);
         r.status = 'closed'; say(`${r.symbol}: paper exit at ${exit} (${pnl >= 0 ? '+' : ''}${pnl})`);
@@ -132,7 +161,29 @@ async function main() {
   const committed = live.reduce((s, r) => s + r.qty * (r.fill_price ?? r.entry), 0);
   const { count: ordersToday } = await db.from('live_trades').select('id', { count: 'exact', head: true }).eq('broker', broker.name).eq('created_on', today);
 
-  // 3) New orders from tonight's setups.
+  const killSwitch = (process.env.SIXXAB_KILL_SWITCH ?? '').trim().toLowerCase() === 'true';
+  // 2b) Index core: keep CORE_PCT of the cap in CORE_SYMBOL (top up only when more than 10% short).
+  let placed = 0;
+  const coreTarget = (limits.capitalCap * CORE_PCT) / 100;
+  if (CORE_PCT > 0) {
+    const corePx = closes[CORE_SYMBOL] ?? positions.find((p) => p.symbol.toUpperCase() === CORE_SYMBOL.toUpperCase())?.lastPrice ?? (await lastClose(CORE_SYMBOL));
+    const heldCore = simulated ? live.filter((r) => r.kind === 'core' && r.status === 'open').reduce((s2, r) => s2 + r.qty, 0) : (positions.find((p) => p.symbol.toUpperCase() === CORE_SYMBOL.toUpperCase())?.qty ?? 0);
+    const pendingCore = live.some((r) => r.kind === 'core' && r.status === 'pending');
+    const qty = corePx && !pendingCore ? coreTopUp({ target: coreTarget, heldQty: heldCore, price: corePx, cash }) : 0;
+    if (qty > 0 && corePx) {
+      const g = gate({ limits: { ...limits, maxPositions: limits.maxPositions + 1 }, killSwitch, equity: managed, peakEquity: marks.peak, dayStartEquity: marks.dayStart, ordersToday: ordersToday ?? 0, openPositions: 0, committed, orderValue: qty * corePx });
+      if (!g.allow) say(`core ${CORE_SYMBOL} top-up blocked: ${g.reasons.join('; ')}`);
+      else {
+        const id = simulated ? null : await broker.buyMarket(CORE_SYMBOL, qty).catch((e) => { brokerErrors++; say(`core ${CORE_SYMBOL}: order failed: ${e.message}`); return null; });
+        if (simulated || id) {
+          const { error } = await db.from('live_trades').insert({ broker: broker.name, market, symbol: CORE_SYMBOL, side: 'long', status: simulated ? 'open' : 'pending', qty, entry: corePx, stop: 0, target: 0, fill_price: simulated ? corePx : null, opened_on: simulated ? today : null, reasons: ['index core'], broker_order_id: id, created_on: today, kind: 'core' });
+          if (error) say(`core row not saved: ${error.message} (run migration 0012)`); else { placed++; say(`core: ${simulated ? 'paper ' : ''}buy ${qty} ${CORE_SYMBOL} at ~${corePx} (target ${coreTarget})`); }
+        }
+      }
+    }
+  }
+
+  // 3) New swing orders from tonight's setups, inside the swing slice.
   const { data: latest } = await db.from('screener_setups').select('as_of').eq('market', market).eq('mode', 'invest').order('as_of', { ascending: false }).limit(1).maybeSingle();
   let setups: Setup[] = [];
   if (latest) {
@@ -141,14 +192,18 @@ async function main() {
     say(`setups ${latest.as_of}: ${setups.length}`);
   }
   const busy = new Set([...live.map((r) => r.symbol), ...positions.map((p) => p.symbol)]);
-  const plan = planEntries({ setups, minScore: MIN_SCORE, withTrendOnly: true, limits, killSwitch: (process.env.SIXXAB_KILL_SWITCH ?? '').trim().toLowerCase() === 'true', equity: managed, cash: Math.min(cash, limits.capitalCap - committed), peakEquity: marks.peak, dayStartEquity: marks.dayStart, busySymbols: busy, committed, ordersToday: ordersToday ?? 0, openPositions: live.length });
+  busy.add(CORE_SYMBOL);
+  const swing = live.filter((r) => r.kind !== 'core');
+  const swingCap = (limits.capitalCap * (100 - CORE_PCT)) / 100;
+  const swingCommitted = swing.reduce((s2, r) => s2 + r.qty * (r.fill_price ?? r.entry), 0);
+  const plan = planEntries({ setups, minScore: MIN_SCORE, withTrendOnly: true, limits: { ...limits, capitalCap: swingCap, riskPct: SWING_RISK_PCT }, killSwitch, equity: swingCap, cash: Math.max(0, Math.min(cash, swingCap - swingCommitted)), peakEquity: marks.peak * (swingCap / Math.max(1, managed)), dayStartEquity: marks.dayStart * (swingCap / Math.max(1, managed)), busySymbols: busy, committed: swingCommitted, ordersToday: ordersToday ?? 0, openPositions: swing.length, trail: TRAIL });
   plan.blocked.forEach((b) => say(`blocked ${b.symbol}: ${b.reasons.join('; ')}`));
-  let placed = 0;
   for (const o of plan.orders) {
     let id: string | null = null;
     if (!simulated) id = await broker.placeSwing(o).catch((e) => { brokerErrors++; say(`${o.symbol}: order failed: ${e.message}`); return null; });
     if (!simulated && !id) continue;
-    await db.from('live_trades').insert({ broker: broker.name, market, symbol: o.symbol, side: 'long', status: 'pending', qty: o.qty, entry: o.entry, stop: o.stop, target: o.target, setup_score: o.score, reasons: o.reasons, broker_order_id: id, created_on: today });
+    const { error: insErr } = await db.from('live_trades').insert({ broker: broker.name, market, symbol: o.symbol, side: 'long', status: 'pending', qty: o.qty, entry: o.entry, stop: o.stop, target: o.target, setup_score: o.score, reasons: o.reasons, broker_order_id: id, created_on: today, init_stop: o.stop, kind: 'swing' });
+    if (insErr) say(`${o.symbol}: order placed but not saved: ${insErr.message} (run migration 0012)`);
     placed++; say(`${o.symbol}: ${simulated ? 'paper ' : ''}buy ${o.qty} at ${o.entry} · stop ${o.stop} · target ${o.target} · score ${o.score}`);
   }
   await logRun(db, broker.name, broker.paper, equity, cash, placed, brokerErrors, mismatches.length, plan.blocked, log, marks);

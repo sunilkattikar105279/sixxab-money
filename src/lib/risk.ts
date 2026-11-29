@@ -43,11 +43,14 @@ export function gate(x: GateInput): GateResult {
 }
 
 /** Quantity for one order: risk-based, then capped by the capital cap and the cash on hand. */
-export function sizeOrder(o: { equity: number; entry: number; stop: number; riskPct: number; capitalLeft: number; cash: number }): number {
+export function sizeOrder(o: { equity: number; entry: number; stop: number; riskPct: number; capitalLeft: number; cash: number; minOnePct?: number }): number {
   const perShare = Math.abs(o.entry - o.stop);
   if (perShare <= 0 || o.entry <= 0) return 0;
   const byRisk = (o.equity * o.riskPct) / 100 / perShare;
-  return Math.max(0, Math.floor(Math.min(byRisk, o.capitalLeft / o.entry, o.cash / o.entry)));
+  const q = Math.max(0, Math.floor(Math.min(byRisk, o.capitalLeft / o.entry, o.cash / o.entry)));
+  // Sunil's choice (Nov 28): allow a single share when its risk stays within minOnePct (default 1%) of equity.
+  if (q === 0 && perShare <= (o.equity * (o.minOnePct ?? 1)) / 100 && o.entry <= o.capitalLeft && o.entry <= o.cash) return 1;
+  return q;
 }
 
 export interface PaperCheck { days: number; trades: number; brokerErrors: number; reconcileMismatches: number; maxDrawdownPct: number }
