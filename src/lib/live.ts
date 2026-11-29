@@ -17,6 +17,7 @@ export interface PlanInput {
   ordersToday: number;
   openPositions: number;
   trail?: boolean;              // trailing stop: send a far take-profit (10R) so winners can run
+  minOnePct?: number;           // one-share rule threshold, % of `equity` (the runner passes 1% of the whole account)
 }
 
 export interface PlannedOrder extends SwingOrder { score: number; reasons: string[] }
@@ -30,7 +31,7 @@ export function planEntries(x: PlanInput): Plan {
     .filter((s) => !x.busySymbols.has(s.symbol) && s.entry > s.stop && s.target > s.entry && s.rr >= 1)
     .sort((a, b) => b.score - a.score || b.rr - a.rr);
   for (const s of picks) {
-    const qty = sizeOrder({ equity: x.equity, entry: s.entry, stop: s.stop, riskPct: x.limits.riskPct, capitalLeft: Math.max(0, x.limits.capitalCap - committed), cash });
+    const qty = sizeOrder({ equity: x.equity, entry: s.entry, stop: s.stop, riskPct: x.limits.riskPct, capitalLeft: Math.max(0, x.limits.capitalCap - committed), cash, minOnePct: x.minOnePct });
     if (qty < 1) { blocked.push({ symbol: s.symbol, reasons: ['position would be under 1 share within the limits'] }); continue; }
     const g = gate({ limits: x.limits, killSwitch: x.killSwitch, equity: x.equity, peakEquity: x.peakEquity, dayStartEquity: x.dayStartEquity, ordersToday, openPositions, committed, orderValue: qty * s.entry });
     if (!g.allow) { blocked.push({ symbol: s.symbol, reasons: g.reasons }); continue; }

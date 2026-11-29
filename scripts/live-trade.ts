@@ -157,7 +157,8 @@ async function main() {
   }
   // The guardrails work on the money this system manages, never more than the cap.
   const managed = Math.min(equity, limits.capitalCap);
-  const marks = equityMarks((runsRes.data ?? []) as { run_on: string; equity: number | null }[], today, managed);
+  // History is capped at the cap too, so an account balance above the cap never looks like a drawdown.
+  const marks = equityMarks(((runsRes.data ?? []) as { run_on: string; equity: number | null }[]).map((x) => ({ run_on: x.run_on, equity: x.equity === null ? null : Math.min(Number(x.equity), limits.capitalCap) })), today, managed);
   const committed = live.reduce((s, r) => s + r.qty * (r.fill_price ?? r.entry), 0);
   const { count: ordersToday } = await db.from('live_trades').select('id', { count: 'exact', head: true }).eq('broker', broker.name).eq('created_on', today);
 
@@ -196,7 +197,7 @@ async function main() {
   const swing = live.filter((r) => r.kind !== 'core');
   const swingCap = (limits.capitalCap * (100 - CORE_PCT)) / 100;
   const swingCommitted = swing.reduce((s2, r) => s2 + r.qty * (r.fill_price ?? r.entry), 0);
-  const plan = planEntries({ setups, minScore: MIN_SCORE, withTrendOnly: true, limits: { ...limits, capitalCap: swingCap, riskPct: SWING_RISK_PCT }, killSwitch, equity: swingCap, cash: Math.max(0, Math.min(cash, swingCap - swingCommitted)), peakEquity: marks.peak * (swingCap / Math.max(1, managed)), dayStartEquity: marks.dayStart * (swingCap / Math.max(1, managed)), busySymbols: busy, committed: swingCommitted, ordersToday: ordersToday ?? 0, openPositions: swing.length, trail: TRAIL });
+  const plan = planEntries({ setups, minScore: MIN_SCORE, withTrendOnly: true, limits: { ...limits, capitalCap: swingCap, riskPct: SWING_RISK_PCT }, killSwitch, equity: swingCap, cash: Math.max(0, Math.min(cash, swingCap - swingCommitted)), peakEquity: marks.peak * (swingCap / Math.max(1, managed)), dayStartEquity: marks.dayStart * (swingCap / Math.max(1, managed)), busySymbols: busy, committed: swingCommitted, ordersToday: ordersToday ?? 0, openPositions: swing.length, trail: TRAIL, minOnePct: managed / Math.max(1, swingCap) });
   plan.blocked.forEach((b) => say(`blocked ${b.symbol}: ${b.reasons.join('; ')}`));
   for (const o of plan.orders) {
     let id: string | null = null;
@@ -206,7 +207,7 @@ async function main() {
     if (insErr) say(`${o.symbol}: order placed but not saved: ${insErr.message} (run migration 0012)`);
     placed++; say(`${o.symbol}: ${simulated ? 'paper ' : ''}buy ${o.qty} at ${o.entry} · stop ${o.stop} · target ${o.target} · score ${o.score}`);
   }
-  await logRun(db, broker.name, broker.paper, equity, cash, placed, brokerErrors, mismatches.length, plan.blocked, log, marks);
+  await logRun(db, broker.name, broker.paper, managed, Math.min(cash, limits.capitalCap), placed, brokerErrors, mismatches.length, plan.blocked, log, marks);
 }
 
 async function logRun(db: SupabaseClient, name: string, paper: boolean, equity: number | null, cash: number | null, placed: number, errors: number, mismatches: number, blocked: unknown[], log: string[], marks?: { peak: number; dayStart: number }) {
