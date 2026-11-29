@@ -30,7 +30,8 @@ const today = new Intl.DateTimeFormat('en-CA', { timeZone: market === 'IN' ? 'As
 interface Row { id: number; symbol: string; status: string; qty: number; entry: number; stop: number; target: number; fill_price: number | null; broker_order_id: string | null; broker_exit_id: string | null; created_on: string }
 
 async function main() {
-  if (process.env.SIXXAB_LIVE_TRADING !== 'true') { console.log('Live trading is off (SIXXAB_LIVE_TRADING is not true).'); return; }
+  const flag = (v: string | undefined) => (v ?? '').trim().replace(/^"|"$/g, '').toLowerCase() === 'true';
+  if (!flag(process.env.SIXXAB_LIVE_TRADING)) { console.log(`Live trading is off (SIXXAB_LIVE_TRADING is ${process.env.SIXXAB_LIVE_TRADING ? 'set but not "true"' : 'not set as a GitHub secret or variable'}).`); return; }
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
   const log: string[] = []; let brokerErrors = 0;
   const say = (s: string) => { log.push(s); console.log(s); };
@@ -135,7 +136,7 @@ async function main() {
     say(`setups ${latest.as_of}: ${setups.length}`);
   }
   const busy = new Set([...live.map((r) => r.symbol), ...positions.map((p) => p.symbol)]);
-  const plan = planEntries({ setups, minScore: MIN_SCORE, withTrendOnly: true, limits, killSwitch: process.env.SIXXAB_KILL_SWITCH === 'true', equity: managed, cash: Math.min(cash, limits.capitalCap - committed), peakEquity: marks.peak, dayStartEquity: marks.dayStart, busySymbols: busy, committed, ordersToday: ordersToday ?? 0, openPositions: live.length });
+  const plan = planEntries({ setups, minScore: MIN_SCORE, withTrendOnly: true, limits, killSwitch: (process.env.SIXXAB_KILL_SWITCH ?? '').trim().toLowerCase() === 'true', equity: managed, cash: Math.min(cash, limits.capitalCap - committed), peakEquity: marks.peak, dayStartEquity: marks.dayStart, busySymbols: busy, committed, ordersToday: ordersToday ?? 0, openPositions: live.length });
   plan.blocked.forEach((b) => say(`blocked ${b.symbol}: ${b.reasons.join('; ')}`));
   let placed = 0;
   for (const o of plan.orders) {
