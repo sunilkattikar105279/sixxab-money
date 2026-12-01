@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SITE } from '@/lib/site';
+import { VisitTracker } from '@/components/VisitTracker';
 import './globals.css';
 
 const description = 'A free personal money coach for the US and India: plain-English market briefs, a 90-day plan for your goal and a 6-stage money journey from age 11. Education, not investment advice.';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <a href="#main" className="skip">Skip to content</a>
         {children}
+        <VisitTracker />
         <Analytics />
       </body>
     </html>

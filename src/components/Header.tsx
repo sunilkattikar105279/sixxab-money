@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { suggestions } from '@/lib/search';
 import { memberClient } from '@/lib/supabase/server';
 import { SxLogo } from '@/components/SxLogo';
+import { SocialLinks } from '@/components/SocialLinks';
 
 // [page key used by `active`, link, agent name, what it does]; agent names come from the team registry
 const PUBLIC_TABS = [
-  ['Home', '/', 'Home', ''], ['Screener', '/screener', 'Quant', 'Screener'], ['Sectors', '/sectors', 'Delta', 'Sectors'], ['Levels', '/levels', 'Pivot', 'Levels'], ['Sentiment', '/sentiment', 'Pulse', 'Sentiment'],
-  ['Economy', '/economy', 'Macro', 'Economy'], ['Liquidity', '/liquidity', 'Tide', 'Liquidity & M2'], ['Portfolios', '/portfolios', 'Portfolios', ''], ['Credit', '/credit', 'Spread', 'Credit & profits'], ['World & Policy', '/world', 'Geo', 'World & policy'], ['History', '/history', 'Epoch', 'Money history'], ['Maps', '/maps', 'Maps', ''], ['Practice', '/practice', 'Practice', ''], ['Journey', '/journey', 'Journey', ''], ['Learn', '/learn', 'Basis', 'Learn'], ['Agents', '/agents', 'Agents', ''],
+  ['Home', '/', 'Home', ''], ['Platform', '/platform', 'Platform', 'AI for money'], ['Screener', '/screener', 'Quant', 'Screener'], ['Sectors', '/sectors', 'Delta', 'Sectors'], ['Levels', '/levels', 'Pivot', 'Levels'], ['Sentiment', '/sentiment', 'Pulse', 'Sentiment'],
+  ['Economy', '/economy', 'Macro', 'Economy'], ['Liquidity', '/liquidity', 'Tide', 'Liquidity & M2'], ['Portfolios', '/portfolios', 'Portfolios', ''], ['Credit', '/credit', 'Spread', 'Credit & profits'], ['World & Policy', '/world', 'Geo', 'World & policy'], ['History', '/history', 'Epoch', 'Money history'], ['Maps', '/maps', 'Maps', ''], ['Practice', '/practice', 'Practice', ''], ['Journey', '/journey', 'Journey', ''], ['Learn', '/learn', 'Basis', 'Learn'], ['Agents', '/agents', 'Agents', ''], ['Pricing', '/pricing', 'Plans', ''],
 ] as const;
 
 export async function Header({ active, market }: { active: string; market?: 'US' | 'IN' | 'GLOBAL' }) {
@@ -38,7 +39,7 @@ export async function Header({ active, market }: { active: string; market?: 'US'
         ) : (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <Link href="/login" className="btn btn-line">Sign in</Link>
-            <Link href="/login?join=1" className="btn btn-gold">Join free</Link>
+            <Link href="/join" className="btn btn-gold">Join free</Link>
           </div>
         )}
       </div>
@@ -63,11 +64,16 @@ export function Footer({ note }: { note: string }) {
           <Link href="/legal/disclosures">Disclosures</Link>
           <Link href="/legal/privacy">Privacy</Link>
           <Link href="/legal/terms">Terms</Link>
+          <Link href="/platform">Platform</Link>
+          <Link href="/pricing">Plans</Link>
+          <Link href="/join">Join free</Link>
           <Link href="/agents">Meet the agents</Link>
+          <Link href="/brand">Brand kit</Link>
           <Link href="/metrics">Open metrics</Link>
           <Link href="/status">Status</Link>
         </nav>
       </div>
+      <SocialLinks compact label="SIXXAB Money on social media" />
       <p className="foot-legal">
         SIXXAB Money provides financial education only. It is not a registered investment adviser or broker-dealer, and not a SEBI-registered adviser or research analyst. Scores, setups and levels are educational scenarios, not recommendations. Investing involves risk, including loss of principal. Market data may be delayed. <Link href="/legal/disclosures">Read the full disclosures</Link>.
       </p>
