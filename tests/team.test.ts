@@ -20,4 +20,12 @@ describe('agent team', () => {
     expect(DOMAINS.credit.label).toBe('Spread');
     expect(DOMAINS.credit.tools).toContain('get_credit');
   });
+  it('covers corporate finance, funds, cross-border money, metals and energy, and the money twin', () => {
+    expect(DOMAINS.corporate.label).toBe('Ledger');
+    expect(DOMAINS.funds.label).toBe('Basket');
+    expect(DOMAINS.crossborder.tools).toContain('get_indicator');
+    expect(DOMAINS.commodities.label).toBe('Spot');
+    expect(DOMAINS.twin.tools).toContain('get_member_progress');
+    expect(tagOf('remit')).toBe('Remit · Cross-border money');
+  });
 });

@@ -2,6 +2,7 @@
 // Paid plans are not on sale yet: there is no checkout. Prices here are the planned launch prices, shown so
 // visitors and companies can see the model; a business enquiry is saved as a join request (kind 'b2b').
 import { FOUNDING_SPOTS } from './growth';
+import { TEAM } from './agents/team';
 
 export const FOUNDING_OFFER = {
   spots: FOUNDING_SPOTS,
@@ -16,7 +17,7 @@ export interface Plan {
 export const B2C: Plan[] = [
   {
     id: 'free', name: 'Free', who: 'Everyone, for good', usd: '$0', inr: '₹0', per: 'forever',
-    points: ['AI money coach (Mentor) with a daily question allowance', 'The 6-stage money journey and a 90-day plan', 'Approved trainings for your stage', 'Daily market briefs from 16 agents', 'Family: ages 11–17 join through a parent'],
+    points: ['AI money coach (Mentor) with a daily question allowance', 'The 6-stage money journey and a 90-day plan', 'Approved trainings for your stage', `Daily market briefs from ${TEAM.length} agents`, 'Family: ages 11–17 join through a parent'],
     cta: 'Join free',
   },
   {

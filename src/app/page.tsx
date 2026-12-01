@@ -69,6 +69,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
       <Header active="Home" market={market} />
       <main className="wrap" id="main">
         <TopPromos />
+        <section className="bar" aria-label="AI for money">
+          <span className="tag gold">AI for money</span>
+          <span style={{ flex: '1 1 420px' }}>One team of agents for personal finance, companies, funds, cross-border money, metals and oil, with a free founding offer for people.</span>
+          <Link href="/platform" className="btn btn-line">How it works</Link>
+          <Link href="/join" className="btn btn-gold">Join free</Link>
+        </section>
         <section className="split" aria-label="Daily brief and agent brief">
           <BriefMini brief={today} thumb={thumb} />
           <section className="card tape-brief" aria-label="Tape agent brief">

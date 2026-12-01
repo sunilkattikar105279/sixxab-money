@@ -2,8 +2,11 @@ import { Header, Footer } from '@/components/Header';
 import { AgentAsk } from '@/components/AgentAsk';
 import { STAGES } from '@/lib/sixs';
 import { StageIcon } from '@/components/StageIcon';
-import { VideoRail } from '@/components/VideoRail';
-import { videos } from '@/lib/media';
+import Link from 'next/link';
+import { loadTrainings } from '@/lib/trainings-server';
+import { FORMAT_LABEL } from '@/lib/trainings';
+
+export const revalidate = 300;
 
 // Starter curriculum: three lessons per stage. India lessons avoid live stock prices (SEBI 30-day rule for education).
 const LESSONS: Record<string, string[]> = {
@@ -16,7 +19,7 @@ const LESSONS: Record<string, string[]> = {
 };
 
 export default async function Learn() {
-  const [habits, investing] = await Promise.all([videos({ topic: 'habits', limit: 8 }), videos({ topic: 'investing', limit: 6 })]);
+  const approved = (await loadTrainings()).list.filter((t) => t.status === 'approved');
   return (
     <>
       <Header active="Learn" />
@@ -27,11 +30,16 @@ export default async function Learn() {
             <article key={s.key} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><StageIcon n={s.n} /><div className="tag gold">Stage {s.n} · {s.name}</div></div>
               <ul style={{ margin: 0, paddingLeft: 18 }}>{LESSONS[s.key].map((l) => <li key={l}>{l}</li>)}</ul>
+              {approved.some((t) => t.stage === s.n) && (
+                <>
+                  <div className="tag dim" style={{ marginTop: 4 }}>Member trainings</div>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>{approved.filter((t) => t.stage === s.n).map((t) => <li key={t.id}>{t.title} <span className="dim">· {FORMAT_LABEL[t.format]}</span></li>)}</ul>
+                </>
+              )}
             </article>
           ))}
         </section>
-        <VideoRail title="Money habits (stages 1–3)" items={habits} />
-        <VideoRail title="Investing basics (stages 3–4)" items={investing} />
+        <section className="bar"><span style={{ flex: '1 1 420px' }}>Members open the trainings for their stage in their console: lessons, worksheets and AI-clone videos as they are released, each linked to the tools for doing it.</span><Link href="/join" className="btn btn-gold">Join free</Link><Link href="/my-money/trainings" className="btn btn-line">Open my trainings</Link></section>
         <AgentAsk title="Ask the tutor" suggestions={['Explain compounding like I’m 12', 'What is inflation?', 'What is a SIP?']} />
         <Footer note="Lessons are education, not advice · India lessons use no stock price data from the last 30 days" />
       </main>

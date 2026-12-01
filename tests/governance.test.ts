@@ -6,6 +6,8 @@ describe('agent handshake', () => {
   it('accepts allowed calls', () => {
     expect(handshake(envelope('orchestrator', 'markets', 'answer', {})).accepted).toBe(true);
     expect(handshake(envelope('coach', 'calm', 'assess', {})).accepted).toBe(true);
+    expect(handshake(envelope('orchestrator', 'funds', 'answer', {})).accepted).toBe(true);
+    expect(handshake(envelope('corporate', 'twin', 'scenario', {})).accepted).toBe(true);
   });
   it('refuses calls outside the matrix', () => {
     const r = handshake(envelope('tutor', 'markets', 'answer', {}));

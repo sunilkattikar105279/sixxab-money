@@ -6,6 +6,7 @@ import { ShareBar } from '@/components/ShareBar';
 import { SocialLinks } from '@/components/SocialLinks';
 import { foundingStats } from '@/lib/growth-server';
 import { FOUNDING_OFFER } from '@/lib/plans';
+import { TEAM } from '@/lib/agents/team';
 import { SHARE_PAGES } from '@/lib/share';
 
 export const revalidate = 300;
@@ -34,7 +35,7 @@ const FAQ = [
   ['Is it really free?', `Yes. Joining is free for everyone, and the first ${FOUNDING_OFFER.spots} founding members keep free access for good. Paid plans for extra depth come later; see the plans page.`],
   ['Is this investment advice?', 'No. SIXXAB Money teaches and shows scenarios with sources. It never tells you to buy or sell anything, and it is not a registered adviser in the US or India.'],
   ['Who is it for?', 'Adults in the US and India, and ages 11–17 through a parent, with savings and learning only for under-18s.'],
-  ['What happens to my data?', 'It stays private. We never sell it and there are no ads. You can close your account at any time.'],
+  ['What happens to my data?', 'It stays private. We never sell it and there are no ads. You can ask us to delete it at any time.'],
 ] as const;
 
 export default async function Join() {
@@ -49,7 +50,7 @@ export default async function Join() {
           <div className="hero-copy">
             <div className="tag gold">{left > 0 ? `Founding offer · ${left} of ${FOUNDING_OFFER.spots} free spots left` : 'Free to join'}</div>
             <h1 id="join-h">AI for your money. <em className="gold" style={{ fontStyle: 'normal' }}>Free to join.</em></h1>
-            <p className="muted">An AI money coach, a 6-stage money journey, trainings for your stage and plain-English market briefs from 16 agents, for the US and India.</p>
+            <p className="muted">An AI money coach, a 6-stage money journey, trainings for your stage and plain-English market briefs from {TEAM.length} agents, for the US and India.</p>
             <ul className="hero-points">
               <li>Ask anything about money and get an answer with its sources</li>
               <li>A 90-day plan built around your goal, checked in monthly</li>

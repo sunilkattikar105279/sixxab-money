@@ -12,7 +12,7 @@ export const MODEL = [
 ] as const;
 
 export const TECH = [
-  { name: 'AI agents', now: 'Live', what: 'Sixteen-plus specialist agents named after the financial idea they work with, routed by one orchestrator and checked by Audit before every answer.' },
+  { name: 'AI agents', now: 'Live', what: 'Specialist agents named after the financial idea they work with, routed by one orchestrator and checked by Audit before every answer.' },
   { name: 'Digital twins', now: 'Next', what: 'A money twin is a private copy of your finances, or your company’s cash flow, where you test a decision (pay the card or invest, hire or wait) before you make it.' },
   { name: 'Robotics and automation', now: 'Next', what: 'Process robots do the repeat work of finance: bank reconciliations, invoice matching, monthly reports. A person approves every step that moves money.' },
   { name: 'Blockchain', now: 'Concept', what: 'Tamper-evident records for certificates and the credits ledger, so anyone can verify a SIXXAB certificate. No coin is sold and nothing is traded.' },
@@ -85,7 +85,7 @@ export const LAYERS: Layer[] = [
   { name: 'Channels', role: 'Where people learn and work', parts: ['money.sixxab.com console', 'Phone and tablet web', 'YouTube and Instagram lessons', 'White-label portals for companies', 'API (planned)'] },
   { name: 'Experience', role: 'What each person sees', parts: ['My Money: journey, manage, grow, trainings', 'Market dashboards', 'CFO desk', 'Fund and advisor desk', 'Admin: trainings, growth, learning'] },
   { name: 'Orchestration', role: 'Who answers and how', parts: ['Router picks the domain agent', 'Second agent consulted for facts', 'Handshake contracts between agents', 'Autonomy levels L0 to L3', 'Calm reads stress first'] },
-  { name: 'Agents', role: 'Specialists named for what they do', parts: ['Data: Quant, Sigma, Pulse, Delta, Pivot, Moat', 'Domain: Tape, Macro, Tide, Spread, Geo', 'New: Ledger, Basket, Remit, Spot', 'Coach: Mentor, Basis, Twin', 'Safety: Audit'] },
+  { name: 'Agents', role: 'Specialists named for what they do', parts: ['Data: Quant, Sigma, Pulse, Delta, Pivot, Moat', 'Markets: Tape, Macro, Tide, Spread, Geo, Epoch', 'Business: Ledger, Basket, Remit, Spot', 'Coach: Mentor, Basis, Twin', 'Safety: Audit'] },
   { name: 'Trust and governance', role: 'Checks before anything reaches you', parts: ['Guardrail: sources, no buy or sell calls', 'Learning gates with human approval', 'Transparency ledger of every answer', 'Rules for under-18s', 'India 30-day price rule for lessons'] },
   { name: 'Data', role: 'Facts the agents may use', parts: ['Delayed market data', 'FRED economy, credit, liquidity, Brent, USD/INR', 'SEC EDGAR filings', 'Policy briefs', 'Member data, private by row-level security'] },
   { name: 'Records and automation', role: 'What runs in the background', parts: ['Nightly data pipeline', 'Process robots via sixxab.ai', 'AI-clone video studio', 'SIXXAB Credits ledger (next)', 'Verifiable certificates (concept)'] },
@@ -112,4 +112,14 @@ export const TRUST = [
   ['Your data stays yours', 'Private by row-level security, never sold, no ads. Companies see only anonymous totals for their staff.'],
   ['Safe for young learners', 'Ages 11–17 join through a parent, with savings, budgeting and learning only.'],
   ['People approve learning', 'Agents improve from feedback only after a person approves the change, and every change is logged.'],
+] as const;
+
+/** Agent system v2: how the agents are organised, remember, are tested and learn. */
+export const AGENT_SYSTEM = [
+  ['Orchestrator and router', 'A fast model picks the domain agent for each question and, when the answer needs facts from another area, a second agent to consult. Every exchange is a checked handshake, logged with a trace id.'],
+  ['Tools, not guesses', 'Agents may use only the tools on their list (market data, FRED, filings, policy briefs, your own progress), and every number in an answer names its tool, source and date.'],
+  ['Calm first', 'Before routing, Calm reads stress in the question. When someone is in distress, support comes first and market content waits.'],
+  ['Memory with consent', 'Mentor and Twin remember your stage, plan and monthly checks so you never repeat yourself. Nothing is shared or sold, and you can ask us to delete it at any time.'],
+  ['Evals before release', 'Each agent change runs against a test set of real questions for accuracy, sources, balance and the no-calls rule before it reaches members.'],
+  ['Governed learning', 'Ratings and Audit flags become proposals. A person approves each change through the learning gates, and the transparency ledger records it.'],
 ] as const;
