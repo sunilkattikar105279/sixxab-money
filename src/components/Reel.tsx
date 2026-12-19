@@ -17,7 +17,7 @@ export function Reel({ url, title, compact = false }: { url: string; title: stri
 
   return (
     <figure style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6, maxWidth: compact ? 340 : 400, width: '100%' }}>
-      <blockquote className="instagram-media" data-instgrm-permalink={url} data-instgrm-version="14" data-instgrm-captioned="false" style={{ background: '#0F2342', border: 0, borderRadius: 12, margin: 0, minWidth: 260, width: '100%', padding: 0 }}>
+      <blockquote className="instagram-media" data-instgrm-permalink={url} data-instgrm-version="14" data-instgrm-captioned="false" style={{ background: '#FFFFFF', border: 0, borderRadius: 12, margin: 0, minWidth: 260, width: '100%', padding: 0 }}>
         <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', padding: 16 }}>Watch on Instagram: {title}</a>
       </blockquote>
       <figcaption className="muted" style={{ fontSize: 12 }}>{title}</figcaption>

@@ -26,7 +26,7 @@ export function TileGrid({ tiles }: { tiles: Tile[] }) {
       {tiles.map((t) => (
         <article key={t.key} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div className="tag dim">{t.label}{t.date ? ` · ${t.date.slice(0, 7)}` : ''}</div>
-          <div style={{ font: '700 26px var(--head)', color: t.tone === 'bad' ? 'var(--red)' : t.tone === 'good' ? 'var(--green)' : '#fff' }}>{t.value}</div>
+          <div style={{ font: '700 26px var(--head)', color: t.tone === 'bad' ? 'var(--red)' : t.tone === 'good' ? 'var(--green)' : 'var(--text)' }}>{t.value}</div>
           {t.sub && <div className="muted" style={{ fontSize: 13 }}>{t.sub}</div>}
           <Spark s={t.series} label={t.label} />
           <p className="dim" style={{ margin: 0, fontSize: 12 }}>{t.means}</p>

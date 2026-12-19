@@ -90,7 +90,7 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
               <MixBar set={set} model={m} />
               {s && (
                 <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                  Its worst fall was <b style={{ color: 'var(--red)' }}>{(100 * s.maxDrawdown).toFixed(0)}%</b>, from {monthYear(s.drawdownFrom)} to {monthYear(s.drawdownTo)}, {s.recoveredOn ? `and it was back at its old high by ${monthYear(s.recoveredOn)}` : 'and it has not yet returned to that high'}. Over five years, 100 became <b style={{ color: '#fff' }}>{s.growthOf100.toFixed(0)}</b>.
+                  Its worst fall was <b style={{ color: 'var(--red)' }}>{(100 * s.maxDrawdown).toFixed(0)}%</b>, from {monthYear(s.drawdownFrom)} to {monthYear(s.drawdownTo)}, {s.recoveredOn ? `and it was back at its old high by ${monthYear(s.recoveredOn)}` : 'and it has not yet returned to that high'}. Over five years, 100 became <b style={{ color: 'var(--text)' }}>{s.growthOf100.toFixed(0)}</b>.
                 </p>
               )}
               <Link href={`/practice/paper?m=${market}&model=${m.key}`} className="btn btn-line" style={{ alignSelf: 'flex-start', marginTop: 'auto' }}>Practise this mix on paper</Link>

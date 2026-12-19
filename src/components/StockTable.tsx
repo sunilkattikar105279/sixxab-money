@@ -16,7 +16,7 @@ export function StockTable({ board, currency }: { board: StockBoard; currency: '
           <tbody>
             {rows.map((r) => (
               <tr key={r.symbol}>
-                <td className="mono" style={{ color: '#fff', fontWeight: 600 }}>{r.symbol}</td>
+                <td className="mono" style={{ color: 'var(--text)', fontWeight: 600 }}>{r.symbol}</td>
                 <td>{r.name}</td>
                 <td className="muted">{r.sector}</td>
                 <td className="mono" style={{ textAlign: 'right' }}>{money(r.price)}</td>

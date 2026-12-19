@@ -18,8 +18,8 @@ export default function WaveChart({ points, invalidation, showPrices }: { points
         const up = i > 0 ? p.price >= points[i - 1].price : (points[1]?.price ?? p.price) < p.price;
         return (
           <g key={i}>
-            <circle cx={X(p.t)} cy={Y(p.price)} r={p.label === 'now' ? 3.5 : 2.5} fill={p.label === 'now' ? '#fff' : 'var(--gold)'} />
-            <text x={X(p.t)} y={Y(p.price) + (up ? -7 : 14)} textAnchor="middle" fontSize={10} fill="#fff">{p.label}</text>
+            <circle cx={X(p.t)} cy={Y(p.price)} r={p.label === 'now' ? 3.5 : 2.5} fill={p.label === 'now' ? 'var(--text)' : 'var(--gold)'} />
+            <text x={X(p.t)} y={Y(p.price) + (up ? -7 : 14)} textAnchor="middle" fontSize={10} fill="var(--text)">{p.label}</text>
             {showPrices && p.label !== 'now' && <text x={X(p.t)} y={Y(p.price) + (up ? -17 : 24)} textAnchor="middle" fontSize={8} fill="var(--muted, #9aa)">{p.price}</text>}
           </g>
         );

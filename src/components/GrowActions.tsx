@@ -103,7 +103,7 @@ export function GrowControls({ active }: { active: boolean }) {
       {confirmReset ? (
         <>
           <span className="muted" style={{ fontSize: 13 }}>Delete all trades and start over?</span>
-          <button type="button" className="btn" style={{ background: 'var(--red)', color: '#0B1B33' }} disabled={busy} onClick={reset}>Yes, reset</button>
+          <button type="button" className="btn" style={{ background: 'var(--red)', color: '#FFFFFF' }} disabled={busy} onClick={reset}>Yes, reset</button>
           <button type="button" className="btn btn-line" onClick={() => setConfirmReset(false)}>Cancel</button>
         </>
       ) : <button type="button" className="btn" style={{ background: 'transparent', color: 'var(--muted)', border: '1px solid var(--line2)' }} onClick={() => setConfirmReset(true)}>Reset account</button>}

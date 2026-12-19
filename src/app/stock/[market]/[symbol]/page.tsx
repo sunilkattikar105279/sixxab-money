@@ -38,7 +38,7 @@ export default async function Stock({ params }: { params: Promise<{ market: stri
           <div style={{ flex: '1 1 300px' }}><div className="tag dim">{row.sector} · {market} · {row.as_of}</div><h1 style={{ fontSize: 30 }}>{row.symbol} <span className="muted" style={{ fontSize: 18 }}>{row.name}</span></h1><div className="big">{n(t.price)} <span className={t.changePct !== null && t.changePct >= 0 ? 'green' : 'red'} style={{ fontSize: 18 }}>{t.changePct !== null ? `${t.changePct >= 0 ? '+' : ''}${t.changePct.toFixed(2)}%` : ''}</span></div></div>
           <div style={{ textAlign: 'center' }}><div className="tag dim">Quant score</div><div style={{ font: '700 48px var(--head)', color: row.composite >= 7 ? 'var(--green)' : row.composite <= 4 ? 'var(--red)' : 'var(--gold)' }}>{Number(row.composite).toFixed(1)}</div><div className="muted">{row.bias}</div></div>
         </section>
-        <section className="grid">{factors.map((f) => <div key={f.key} className="card"><div className="tag dim">{f.label}</div><div style={{ font: '700 24px var(--head)', color: '#fff' }}>{f.score.toFixed(1)}</div><div className="muted" style={{ fontSize: 13 }}>{f.why}</div></div>)}</section>
+        <section className="grid">{factors.map((f) => <div key={f.key} className="card"><div className="tag dim">{f.label}</div><div style={{ font: '700 24px var(--head)', color: 'var(--text)' }}>{f.score.toFixed(1)}</div><div className="muted" style={{ fontSize: 13 }}>{f.why}</div></div>)}</section>
         <div className="cols">
           <div className="main">
             <section className="card scroll"><h2 style={{ marginBottom: 8 }}>Trend by timeframe</h2>

@@ -22,7 +22,7 @@ export default async function MetricsPage() {
   const byMode = (['invest', 'day'] as const).map((md) => ({ md, s: stats((sc ?? []).filter((r) => r.mode === md)) }));
   const recent = (sc ?? []).filter((r) => r.outcome !== 'open').sort((a, b) => (b.resolved_on ?? '').localeCompare(a.resolved_on ?? '')).slice(0, 15);
   const tile = (label: string, v: string | number, note?: string) => (
-    <article className="card"><div className="tag dim">{label}</div><div style={{ font: '700 30px var(--head)', color: '#fff' }}>{v}</div>{note && <div className="muted" style={{ fontSize: 13 }}>{note}</div>}</article>
+    <article className="card"><div className="tag dim">{label}</div><div style={{ font: '700 30px var(--head)', color: 'var(--text)' }}>{v}</div>{note && <div className="muted" style={{ fontSize: 13 }}>{note}</div>}</article>
   );
   return (
     <>

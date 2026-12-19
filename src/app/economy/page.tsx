@@ -97,7 +97,7 @@ export default async function Economy({ searchParams }: { searchParams: Promise<
             <h2 style={{ marginBottom: 8 }}>Coming up</h2>
             {events.length ? (
               <table className="compact"><thead><tr><th>Date</th><th>Event</th><th>Why it matters to you</th></tr></thead>
-                <tbody>{events.map((e) => <tr key={e.event_date + e.event}><td className="mono">{e.event_date}</td><td style={{ color: '#fff', fontWeight: 600 }}>{e.event}</td><td className="muted">{e.why}</td></tr>)}</tbody></table>
+                <tbody>{events.map((e) => <tr key={e.event_date + e.event}><td className="mono">{e.event_date}</td><td style={{ color: 'var(--text)', fontWeight: 600 }}>{e.event}</td><td className="muted">{e.why}</td></tr>)}</tbody></table>
             ) : <p className="muted" style={{ margin: 0 }}>The calendar fills from the econ_events table (Fed, RBI, CPI, jobs and GDP dates).</p>}
           </section>
           <aside className="side">

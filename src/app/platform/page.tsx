@@ -38,7 +38,7 @@ function Architecture() {
     <svg className="arch" viewBox={`0 0 ${W} ${total}`} role="img" aria-labelledby="arch-t arch-d">
       <title id="arch-t">SIXXAB Money architecture</title>
       <desc id="arch-d">Seven layers from top to bottom: {LAYERS.map((l) => `${l.name} (${l.parts.join(', ')})`).join('; ')}.</desc>
-      <text x={left} y={22} className="arch-note" fill="#9fb0c8" fontSize="12">A question travels down the layers; the checked answer travels back up.</text>
+      <text x={left} y={22} className="arch-note" fill="#4B5563" fontSize="12">A question travels down the layers; the checked answer travels back up.</text>
       <defs>
         <marker id="arch-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#C9A227" />
@@ -52,9 +52,9 @@ function Architecture() {
         const pw = (W - left - 40 - (n - 1) * 8) / n;
         return (
           <g key={l.name}>
-            <rect x={0} y={y} width={W - 34} height={H} rx={12} fill={trust ? 'rgba(201,162,39,.16)' : i % 2 ? '#13305a' : '#0f2747'} stroke={trust ? '#C9A227' : 'rgba(201,162,39,.34)'} strokeWidth={trust ? 2 : 1} />
-            <text x={16} y={y + 30} fill="#F3EBD8" fontSize="16" fontWeight="700" fontFamily="Playfair Display, Georgia, serif">{l.name}</text>
-            {lines(l.role, 26, 2).map((t, k) => <text key={k} x={16} y={y + 50 + k * 14} fill="#9fb0c8" fontSize="11.5">{t}</text>)}
+            <rect x={0} y={y} width={W - 34} height={H} rx={12} fill={trust ? 'rgba(201,162,39,.16)' : i % 2 ? '#E9EFF9' : '#FFFFFF'} stroke={trust ? '#C9A227' : 'rgba(29,78,216,.24)'} strokeWidth={trust ? 2 : 1} />
+            <text x={16} y={y + 30} fill="#0B1F44" fontSize="16" fontWeight="700" fontFamily="Manrope, system-ui, sans-serif">{l.name}</text>
+            {lines(l.role, 26, 2).map((t, k) => <text key={k} x={16} y={y + 50 + k * 14} fill="#4B5563" fontSize="11.5">{t}</text>)}
             {l.parts.map((p, j) => {
               const x = left + j * (pw + 8);
               const ls = lines(p, Math.max(14, Math.floor(pw / 6.6)));
@@ -62,7 +62,7 @@ function Architecture() {
               return (
                 <g key={p}>
                   <rect x={x} y={y + 9} width={pw} height={H - 18} rx={8} fill="rgba(7,20,38,.55)" stroke="rgba(201,162,39,.28)" />
-                  {ls.map((t, k) => <text key={k} x={x + pw / 2} y={ty + k * 14} textAnchor="middle" fill="#F3EBD8" fontSize="11.5">{t}</text>)}
+                  {ls.map((t, k) => <text key={k} x={x + pw / 2} y={ty + k * 14} textAnchor="middle" fill="#0B1F44" fontSize="11.5">{t}</text>)}
                 </g>
               );
             })}

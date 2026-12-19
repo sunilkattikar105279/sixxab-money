@@ -40,7 +40,7 @@ export function MixBar({ set, model, height = 14 }: { set: MarketModels; model: 
         {parts.map((a) => <div key={a.key} style={{ width: `${100 * model.weights[a.key] / total}%`, background: a.color }} />)}
       </div>
       <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13 }}>
-        {parts.map((a) => <li key={a.key}><span aria-hidden style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: a.color, marginRight: 6 }} />{a.label} <b className="mono" style={{ color: '#fff' }}>{Math.round(100 * model.weights[a.key] / total)}%</b></li>)}
+        {parts.map((a) => <li key={a.key}><span aria-hidden style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: a.color, marginRight: 6 }} />{a.label} <b className="mono" style={{ color: 'var(--text)' }}>{Math.round(100 * model.weights[a.key] / total)}%</b></li>)}
       </ul>
     </div>
   );

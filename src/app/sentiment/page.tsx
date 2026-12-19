@@ -15,13 +15,13 @@ function HistoryChart({ h }: { h: SentimentRead['history'] }) {
   const months = h.map((p, i) => ({ i, d: p.date })).filter((p, k, a) => k === 0 || p.d.slice(5, 7) !== a[k - 1].d.slice(5, 7));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="SIXXAB Sentiment over the last year">
-      {[25, 45, 55, 75].map((v) => <line key={v} x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="#2a3c5a" strokeDasharray="3 4" />)}
-      {[0, 25, 50, 75, 100].map((v) => <text key={v} x={pl - 6} y={Y(v) + 4} textAnchor="end" fontSize={10} fill="#9fb0c8">{v}</text>)}
-      {months.map((m) => <text key={m.i} x={X(m.i)} y={H - 6} fontSize={10} fill="#9fb0c8">{new Date(m.d + 'T12:00:00Z').toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}</text>)}
+      {[25, 45, 55, 75].map((v) => <line key={v} x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="#D5DEEB" strokeDasharray="3 4" />)}
+      {[0, 25, 50, 75, 100].map((v) => <text key={v} x={pl - 6} y={Y(v) + 4} textAnchor="end" fontSize={10} fill="#4B5563">{v}</text>)}
+      {months.map((m) => <text key={m.i} x={X(m.i)} y={H - 6} fontSize={10} fill="#4B5563">{new Date(m.d + 'T12:00:00Z').toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}</text>)}
       <path d={line('us')} stroke="#5B8DEF" strokeWidth={1.2} fill="none" opacity={0.7} />
       <path d={line('in')} stroke="#F59E5B" strokeWidth={1.2} fill="none" opacity={0.7} />
       <path d={line('global')} stroke="#2EC4B6" strokeWidth={1.2} fill="none" opacity={0.7} />
-      <path d={line('score')} stroke="#fff" strokeWidth={2.4} fill="none" />
+      <path d={line('score')} stroke="var(--text)" strokeWidth={2.4} fill="none" />
     </svg>
   );
 }
@@ -55,7 +55,7 @@ export default async function Sentiment() {
             </section>
             <section className="card" aria-label="Last 12 months">
               <h2>Last 12 months</h2>
-              <p className="muted" style={{ marginTop: 0, fontSize: 13 }}><b style={{ color: '#fff' }}>White</b> SIXXAB Sentiment · <b style={{ color: '#5B8DEF' }}>US</b> · <b style={{ color: '#F59E5B' }}>India</b> · <b style={{ color: '#2EC4B6' }}>World</b>. History uses prices and volatility only; breadth is added for today.</p>
+              <p className="muted" style={{ marginTop: 0, fontSize: 13 }}><b style={{ color: 'var(--text)' }}>White</b> SIXXAB Sentiment · <b style={{ color: '#5B8DEF' }}>US</b> · <b style={{ color: '#F59E5B' }}>India</b> · <b style={{ color: '#2EC4B6' }}>World</b>. History uses prices and volatility only; breadth is added for today.</p>
               <HistoryChart h={s.history} />
             </section>
             <div className="grid">

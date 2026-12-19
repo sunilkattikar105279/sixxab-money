@@ -12,20 +12,21 @@ export const metadata: Metadata = {
 };
 
 const COLOURS = [
-  ['Navy night', '#071426', 'Page background'],
-  ['Navy panel', '#0F2747', 'Cards and panels'],
-  ['Navy raised', '#13305A', 'Inputs, raised panels'],
-  ['Gold leaf', '#C9A227', 'Brand accent, borders'],
-  ['Light gold', '#E7C766', 'Links, buttons, highlights'],
-  ['Parchment', '#F3EBD8', 'Main text'],
-  ['Mist', '#9FB0C8', 'Secondary text'],
-  ['Growth green', '#3EE09A', 'Gains, done'],
-  ['Alert red', '#FF6B6B', 'Losses, warnings'],
+  ['Morning sky', '#F3F7FD', 'Page background'],
+  ['White', '#FFFFFF', 'Cards and panels'],
+  ['Pale blue', '#E9EFF9', 'Inputs, raised panels'],
+  ['Navy ink', '#0B1F44', 'Main text'],
+  ['Slate', '#475569', 'Secondary text'],
+  ['Money blue', '#1D4ED8', 'Links, active tabs, highlights'],
+  ['Sun yellow', '#F5B800', 'Main buttons'],
+  ['Gold leaf', '#C9A227', 'The SIXXAB logo'],
+  ['Growth green', '#047857', 'Gains, done'],
+  ['Alert red', '#B42318', 'Losses, warnings'],
 ] as const;
 
 const TYPE = [
-  ['Playfair Display', 'Headings', 'var(--head)'],
-  ['Manrope', 'Body text and buttons', 'var(--body)'],
+  ['Manrope', 'Headings', 'var(--head)'],
+  ['DM Sans', 'Body text and buttons', 'var(--body)'],
   ['IBM Plex Mono', 'Numbers, tags and data', 'var(--mono)'],
   ['Montserrat', 'The SIXXAB wordmark only', 'Montserrat, var(--body)'],
 ] as const;
@@ -72,9 +73,9 @@ export default function Brand() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
             <div className="inset" style={{ padding: 24 }}><span className="sx-logo"><SxLogo unit="MONEY" height={64} /></span></div>
             <div className="inset" style={{ padding: 24 }}><SxMark height={64} /></div>
-            <div className="inset" style={{ padding: 24, background: '#F3EBD8' }}><span className="sx-logo"><SxLogo unit="MONEY" height={48} /></span></div>
+            <div className="inset" style={{ padding: 24, background: '#FFFFFF' }}><span className="sx-logo"><SxLogo unit="MONEY" height={48} /></span></div>
           </div>
-          <p className="muted" style={{ margin: 0 }}>Use the gold SX mark with the SIXXAB wordmark and the MONEY unit line. Keep clear space the height of the X around it, keep it on navy where you can, and never stretch, recolour or add effects. The square SX mark is the profile picture on every social channel.</p>
+          <p className="muted" style={{ margin: 0 }}>Use the gold SX mark with the SIXXAB wordmark and the MONEY unit line. Keep clear space the height of the X around it, keep it on light backgrounds where you can, and never stretch, recolour or add effects. The square SX mark is the profile picture on every social channel.</p>
         </section>
 
         <section className="card lp-section" aria-labelledby="col-h">
@@ -84,7 +85,7 @@ export default function Brand() {
 
         <section className="card lp-section" aria-labelledby="type-h">
           <h2 id="type-h">Type</h2>
-          <div className="grid">{TYPE.map(([n, use, ff]) => <div key={n} className="inset"><div style={{ fontFamily: ff, fontSize: 22, color: '#fff' }}>{n}</div><div className="dim">{use}</div></div>)}</div>
+          <div className="grid">{TYPE.map(([n, use, ff]) => <div key={n} className="inset"><div style={{ fontFamily: ff, fontSize: 22, color: 'var(--text)' }}>{n}</div><div className="dim">{use}</div></div>)}</div>
         </section>
 
         <section className="card lp-section" aria-labelledby="voice-h">

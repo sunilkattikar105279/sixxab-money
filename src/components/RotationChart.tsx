@@ -14,19 +14,19 @@ export function RotationChart({ sectors }: { sectors: SectorRead[] }) {
       <rect x={cx} y={cy} width={cx - pad / 2} height={cy - pad / 2} fill="var(--gold)" fillOpacity={0.06} />
       <rect x={pad / 2} y={cy} width={cx - pad / 2} height={cy - pad / 2} fill="var(--red)" fillOpacity={0.06} />
       <rect x={pad / 2} y={pad / 2} width={cx - pad / 2} height={cy - pad / 2} fill="var(--teal)" fillOpacity={0.06} />
-      <line x1={pad / 2} x2={W - pad / 2} y1={cy} y2={cy} stroke="var(--line2, #2a3c5a)" />
-      <line x1={cx} x2={cx} y1={pad / 2} y2={H - pad / 2} stroke="var(--line2, #2a3c5a)" />
+      <line x1={pad / 2} x2={W - pad / 2} y1={cy} y2={cy} stroke="var(--line2, #D5DEEB)" />
+      <line x1={cx} x2={cx} y1={pad / 2} y2={H - pad / 2} stroke="var(--line2, #D5DEEB)" />
       {quad(W - pad, pad, 'LEADING', 'leading', 'end')}{quad(W - pad, H - pad + 10, 'WEAKENING', 'weakening', 'end')}
       {quad(pad, H - pad + 10, 'LAGGING', 'lagging', 'start')}{quad(pad, pad, 'IMPROVING', 'improving', 'start')}
-      <text x={W - pad / 2} y={cy - 6} textAnchor="end" fontSize={11} fill="var(--muted, #9fb0c8)">stronger than index (13 wk) →</text>
-      <text x={cx + 6} y={pad / 2 + 12} fontSize={11} fill="var(--muted, #9fb0c8)">↑ gaining (4 wk)</text>
+      <text x={W - pad / 2} y={cy - 6} textAnchor="end" fontSize={11} fill="var(--muted, #475569)">stronger than index (13 wk) →</text>
+      <text x={cx + 6} y={pad / 2 + 12} fontSize={11} fill="var(--muted, #475569)">↑ gaining (4 wk)</text>
       {placeLabels(sectors.map((s) => ({ key: s.key, x: X(s.level), y: Y(s.momentum), r: s.expected ? 8 : 6, text: short(s.name) })), W, H).map((l) => {
         const s = sectors.find((z) => z.key === l.key)!;
         return (
           <g key={s.key}>
-            {l.leader && <line x1={l.px} y1={l.py} x2={l.lx} y2={l.ly} stroke="#9fb0c8" strokeOpacity={0.6} strokeWidth={1} />}
-            <circle cx={l.px} cy={l.py} r={l.r} fill={COL[s.quadrant]} fillOpacity={0.85} stroke={s.expected ? '#fff' : 'none'} strokeWidth={1.5} />
-            <text x={l.tx} y={l.ty} textAnchor={l.anchor} fontSize={13} fill="#fff" paintOrder="stroke" stroke="#0b1b33" strokeWidth={3} strokeLinejoin="round">{l.text}</text>
+            {l.leader && <line x1={l.px} y1={l.py} x2={l.lx} y2={l.ly} stroke="#4B5563" strokeOpacity={0.6} strokeWidth={1} />}
+            <circle cx={l.px} cy={l.py} r={l.r} fill={COL[s.quadrant]} fillOpacity={0.85} stroke={s.expected ? '#0B1F44' : 'none'} strokeWidth={1.5} />
+            <text x={l.tx} y={l.ty} textAnchor={l.anchor} fontSize={13} fill="var(--text)" paintOrder="stroke" stroke="#FFFFFF" strokeWidth={3} strokeLinejoin="round">{l.text}</text>
           </g>
         );
       })}

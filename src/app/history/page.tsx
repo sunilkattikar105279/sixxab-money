@@ -14,9 +14,9 @@ function Gdp2075() {
         const y = 10 + i * 35, w = (g.usdTn / max) * 380;
         return (
           <g key={g.name}>
-            <text x={130} y={y + 19} textAnchor="end" fontSize={13} fill="#fff">{g.name}</text>
-            <rect x={140} y={y} width={w} height={26} rx={5} fill={['#FF5C7A', '#F59E5B', '#5B8DEF', '#2EC4B6', '#7ED957'][i]} fillOpacity={0.85} />
-            <text x={146 + w} y={y + 19} fontSize={13} fontWeight={700} fill="#fff">${g.usdTn}tn</text>
+            <text x={130} y={y + 19} textAnchor="end" fontSize={13} fill="var(--text)">{g.name}</text>
+            <rect x={140} y={y} width={w} height={26} rx={5} fill={['#BE123C', '#F59E5B', '#5B8DEF', '#2EC4B6', '#7ED957'][i]} fillOpacity={0.85} />
+            <text x={146 + w} y={y + 19} fontSize={13} fontWeight={700} fill="var(--text)">${g.usdTn}tn</text>
           </g>
         );
       })}
@@ -63,7 +63,7 @@ export default function History() {
                 <div><b style={{ fontSize: 17 }}>{e.name}</b> <span className="dim" style={{ fontSize: 12 }}>{e.currency} · {e.from}–{e.to ?? 'today'}</span></div>
                 <div style={{ fontSize: 13 }}><b className="green">Rose:</b> {e.rose}</div>
                 <div style={{ fontSize: 13 }}><b className="gold">New money:</b> {e.money}</div>
-                <div style={{ fontSize: 13 }}><b style={{ color: '#FF5C7A' }}>Mistake:</b> {e.mistake}</div>
+                <div style={{ fontSize: 13 }}><b style={{ color: '#BE123C' }}>Mistake:</b> {e.mistake}</div>
                 <div style={{ fontSize: 13 }}><b style={{ color: '#2EC4B6' }}>Lesson:</b> {e.lesson}</div>
               </article>
             ))}

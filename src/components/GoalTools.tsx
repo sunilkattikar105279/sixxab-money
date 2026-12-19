@@ -32,7 +32,7 @@ export function GoalPlanner({ market }: { market: ModelMarket }) {
         <label>Return you assume (%/yr)<br /><input type="number" min={0} max={15} step={0.5} value={g.ret} onChange={num('ret')} style={{ width: 110 }} /></label>
         <label>Inflation (%/yr)<br /><input type="number" min={0} max={15} step={0.5} value={g.infl} onChange={num('infl')} style={{ width: 110 }} /></label>
       </div>
-      <p style={{ margin: '4px 0 8px' }}>In {g.years} years, {money.format(g.target)} of today’s money is about <b className="mono" style={{ color: '#fff' }}>{money.format(rows[1].futureTarget)}</b>.</p>
+      <p style={{ margin: '4px 0 8px' }}>In {g.years} years, {money.format(g.target)} of today’s money is about <b className="mono" style={{ color: 'var(--text)' }}>{money.format(rows[1].futureTarget)}</b>.</p>
       <div className="scroll">
         <table className="compact">
           <thead><tr><th>Scenario</th><th>Return</th><th>What you’ve saved grows to</th><th>Monthly saving needed</th></tr></thead>
@@ -88,7 +88,7 @@ export function RiskQuiz({ market }: { market: ModelMarket }) {
           <li key={x.q}>
             <div style={{ marginBottom: 6 }}>{x.q}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} role="radiogroup" aria-label={x.q}>
-              {x.a.map((a, j) => <button key={a} role="radio" aria-checked={ans[i] === j} className="btn" style={{ minHeight: 36, padding: '0 12px', fontWeight: 600, background: ans[i] === j ? 'var(--teal)' : 'var(--panel2)', color: ans[i] === j ? '#0B1B33' : 'var(--muted)', border: '1px solid var(--line2)' }} onClick={() => setAns(ans.map((v, k) => (k === i ? j : v)))}>{a}</button>)}
+              {x.a.map((a, j) => <button key={a} role="radio" aria-checked={ans[i] === j} className="btn" style={{ minHeight: 36, padding: '0 12px', fontWeight: 600, background: ans[i] === j ? 'var(--teal)' : 'var(--panel2)', color: ans[i] === j ? '#FFFFFF' : 'var(--muted)', border: '1px solid var(--line2)' }} onClick={() => setAns(ans.map((v, k) => (k === i ? j : v)))}>{a}</button>)}
             </div>
           </li>
         ))}
@@ -116,7 +116,7 @@ export function LrsTracker() {
       <label>Already sent abroad since 1 April (USD)<br /><input type="number" min={0} value={usd || ''} onChange={(e) => setUsd(Math.max(0, Number(e.target.value)))} /></label>
       <div style={{ marginTop: 12 }}>
         <div className="prog"><div style={{ width: `${Math.min(100, 100 * usd / LRS_LIMIT_USD)}%`, background: usd >= LRS_LIMIT_USD ? 'var(--red)' : 'var(--teal)' }} /></div>
-        <p style={{ margin: '8px 0 0' }}>Left this year: <b className="mono" style={{ color: '#fff' }}>USD {left.toLocaleString('en-US')}</b></p>
+        <p style={{ margin: '8px 0 0' }}>Left this year: <b className="mono" style={{ color: 'var(--text)' }}>USD {left.toLocaleString('en-US')}</b></p>
       </div>
       <p className="dim" style={{ margin: '8px 0 0', fontSize: 13 }}>Tax collected at source (TCS) can apply once your remittances pass Rs 10 lakh in a year; it can be adjusted against your income tax. GIFT City funds also count towards LRS. Check the current rules with your bank or tax adviser.</p>
     </section>

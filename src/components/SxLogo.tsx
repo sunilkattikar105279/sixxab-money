@@ -6,8 +6,8 @@ export function SxMark({ height = 40 }: { height?: number }) {
     <svg width={Math.round((height * 50) / 42)} height={height} viewBox="0 0 50 42" aria-hidden="true">
       <defs>
         <linearGradient id="sx-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F3D27A" />
-          <stop offset="1" stopColor="#C8962F" />
+          <stop offset="0" stopColor="#C9A227" />
+          <stop offset="1" stopColor="#7A5A17" />
         </linearGradient>
       </defs>
       <path d={SX_PATH} fill="url(#sx-gold)" />

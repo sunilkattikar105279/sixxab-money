@@ -27,7 +27,7 @@ export default function Agents() {
             {[['You ask', 20], ['Orchestrator', 170], ['Specialist agents', 330], ['Audit', 500], ['Your answer', 630]].map(([t, x], i) => (
               <g key={String(t)}>
                 <rect x={Number(x)} y={80} width={i === 2 ? 150 : 120} height={50} rx={10} fill={i === 4 ? 'var(--gold)' : 'var(--panel2)'} fillOpacity={i === 4 ? 0.2 : 1} stroke={i === 4 ? 'var(--gold)' : 'var(--line2)'} />
-                <text x={Number(x) + (i === 2 ? 75 : 60)} y={110} textAnchor="middle" fontSize={14} fontWeight={600} fill="#fff">{t}</text>
+                <text x={Number(x) + (i === 2 ? 75 : 60)} y={110} textAnchor="middle" fontSize={14} fontWeight={600} fill="var(--text)">{t}</text>
               </g>
             ))}
             {[[140, 170], [290, 330], [480, 500], [620, 630]].map(([a, b]) => <path key={a} d={`M${a} 105 H${b - 4}`} stroke="var(--teal)" strokeWidth={1.5} markerEnd="url(#ag-arrow)" />)}
