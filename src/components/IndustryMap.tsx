@@ -30,8 +30,8 @@ export function IndustryMap({ board, title }: { board: StockBoard; title: string
           const tiles = squarify(s.item.rows.map((r) => ({ item: r, weight: r.marketCap ?? 1 })), { x: 0, y: 0, w: s.w, h: s.h - head });
           return (
             <div key={s.item.sector} style={{ position: 'absolute', left: pct(s.x, W), top: pct(s.y, H), width: pct(s.w, W), height: pct(s.h, H), padding: 1.5, boxSizing: 'border-box' }}>
-              <div style={{ position: 'relative', width: '100%', height: '100%', background: '#081425', borderRadius: 6, overflow: 'hidden' }}>
-                <div style={{ height: pct(head, s.h), display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: '0 6px', font: '700 10px var(--mono)', letterSpacing: 0.5, textTransform: 'uppercase', color: '#E6EDF6', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+              <div style={{ position: 'relative', width: '100%', height: '100%', background: '#E9EFF9', borderRadius: 6, overflow: 'hidden' }}>
+                <div style={{ height: pct(head, s.h), display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: '0 6px', font: '700 10px var(--mono)', letterSpacing: 0.5, textTransform: 'uppercase', color: '#0B1F44', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                   <span>{s.item.sector}</span><span className={s.item.avgChange === null ? 'dim' : s.item.avgChange >= 0 ? 'green' : 'red'}>{fmt(s.item.avgChange)}</span>
                 </div>
                 <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: pct(head, s.h) }}>

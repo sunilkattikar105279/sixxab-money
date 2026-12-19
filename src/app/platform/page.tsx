@@ -61,7 +61,7 @@ function Architecture() {
               const ty = y + H / 2 - ((ls.length - 1) * 14) / 2 + 4;
               return (
                 <g key={p}>
-                  <rect x={x} y={y + 9} width={pw} height={H - 18} rx={8} fill="rgba(7,20,38,.55)" stroke="rgba(201,162,39,.28)" />
+                  <rect x={x} y={y + 9} width={pw} height={H - 18} rx={8} fill="#FFFFFF" stroke="rgba(201,162,39,.28)" />
                   {ls.map((t, k) => <text key={k} x={x + pw / 2} y={ty + k * 14} textAnchor="middle" fill="#0B1F44" fontSize="11.5">{t}</text>)}
                 </g>
               );

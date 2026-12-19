@@ -12,9 +12,9 @@ export function WorldMap() {
   return (
     <div>
       <svg viewBox="0 0 1000 520" width="100%" role="img" aria-label={`World output in ${row.year}: ${REGIONS.map((r) => `${r.name} ${share(row, r.key).toFixed(1)}%`).join(', ')}`}>
-        <rect x={0} y={0} width={1000} height={520} rx={18} fill="#0d1d33" />
+        <rect x={0} y={0} width={1000} height={520} rx={18} fill="#EEF3FA" />
         {/* stylised continents */}
-        <g fill="#16304f" opacity={0.9}>
+        <g fill="#DCE5F2" opacity={0.9}>
           <path d="M90 120 C150 70 300 80 330 150 C350 220 300 260 250 300 C230 340 260 400 240 450 C200 430 170 360 150 310 C110 260 60 190 90 120Z" />
           <path d="M430 110 C480 70 560 80 580 120 C600 160 560 190 520 200 C490 205 450 180 430 150Z" />
           <path d="M460 220 C520 210 580 240 590 300 C600 370 560 440 520 460 C490 420 470 360 450 300Z" />
