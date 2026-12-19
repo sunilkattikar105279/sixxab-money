@@ -27,7 +27,7 @@ export function WorldMap() {
             <g key={r.key}>
               <circle cx={r.x * 10} cy={r.y * 5.2} r={rad} fill={r.color} fillOpacity={r.key === 'rest' ? 0.25 : 0.75} stroke={r.key === top.key ? '#0B1F44' : 'none'} strokeWidth={3} />
               <text x={r.x * 10} y={r.y * 5.2 + 5} textAnchor="middle" fontSize={v > 8 ? 20 : 14} fontWeight={800} fill="var(--text)">{v.toFixed(0)}%</text>
-              <text x={r.x * 10} y={r.y * 5.2 + rad + 18} textAnchor="middle" fontSize={14} fill="#c9d4e3">{r.name}</text>
+              <text x={r.x * 10} y={r.y * 5.2 + rad + 18} textAnchor="middle" fontSize={14} fontWeight={600} fill="#0B1F44">{r.name}</text>
             </g>
           );
         })}

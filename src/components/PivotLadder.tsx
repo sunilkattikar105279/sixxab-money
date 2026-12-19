@@ -24,7 +24,7 @@ export function PivotLadder({ r }: { r: PivotRead }) {
         {r.demand && <g><rect x="40" y={Y(r.demand.high)} width="200" height={Math.max(4, Y(r.demand.low) - Y(r.demand.high))} fill="rgba(46,229,157,.2)" stroke="#047857" strokeWidth="1" rx="3" /><text x="246" y={Y(r.demand.low) - 2} fill="#047857" fontSize="11">{r.demand.tf} demand {f(r.demand.low)}–{f(r.demand.high)}</text></g>}
         {r.daily.up != null && <g><line x1="20" x2="240" y1={Y(r.daily.up)} y2={Y(r.daily.up)} stroke="#A16207" strokeDasharray="6 4" /><text x="246" y={Y(r.daily.up) + 4} fill="#A16207" fontSize="11">Daily break ↑ {f(r.daily.up)}</text></g>}
         {r.daily.down != null && <g><line x1="20" x2="240" y1={Y(r.daily.down)} y2={Y(r.daily.down)} stroke="#A16207" strokeDasharray="6 4" /><text x="246" y={Y(r.daily.down) + 4} fill="#A16207" fontSize="11">Daily break ↓ {f(r.daily.down)}</text></g>}
-        <g><line x1="20" x2="240" y1={Y(r.price)} y2={Y(r.price)} stroke="#F4F7FB" strokeWidth="2" /><circle cx="140" cy={Y(r.price)} r="6" fill="#F4F7FB" /><text x="20" y={Y(r.price) - 6} fill="#F4F7FB" fontSize="11" fontWeight="700">Price {f(r.price)}</text></g>
+        <g><line x1="20" x2="240" y1={Y(r.price)} y2={Y(r.price)} stroke="#0B1F44" strokeWidth="2" /><circle cx="140" cy={Y(r.price)} r="6" fill="#0B1F44" /><text x="20" y={Y(r.price) - 6} fill="#0B1F44" fontSize="11" fontWeight="700">Price {f(r.price)}</text></g>
         {r.scenarios.map((s) => <text key={s.side} x="14" y={Y(s.trigger) + (s.side === 'bull' ? -4 : 12)} fontSize="14" fill={s.side === 'bull' ? '#047857' : '#BE123C'}>{s.side === 'bull' ? '⇡' : '⇣'}</text>)}
       </svg>
       <ul className="pivot-scen">

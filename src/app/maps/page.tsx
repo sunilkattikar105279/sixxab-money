@@ -99,8 +99,8 @@ async function Rates() {
           <polyline fill="none" stroke="#4FD1B8" strokeWidth="3" points={pts.map((p, i) => (p.d ? `${xs(i)},${ys(p.d.value)}` : '')).filter(Boolean).join(' ')} />
           {pts.map((p, i) => (
             <g key={p.label}>
-              <text x={xs(i)} y={H - 14} fill="#A9B8CC" fontSize="12" textAnchor="middle">{p.label}</text>
-              {p.d && <><circle cx={xs(i)} cy={ys(p.d.value)} r="4" fill="#A16207" /><text x={xs(i)} y={ys(p.d.value) - 10} fill="#E6EDF6" fontSize="12" textAnchor="middle">{p.d.value.toFixed(2)}%</text></>}
+              <text x={xs(i)} y={H - 14} fill="#4B5563" fontSize="12" textAnchor="middle">{p.label}</text>
+              {p.d && <><circle cx={xs(i)} cy={ys(p.d.value)} r="4" fill="#A16207" /><text x={xs(i)} y={ys(p.d.value) - 10} fill="#0B1F44" fontSize="12" textAnchor="middle">{p.d.value.toFixed(2)}%</text></>}
             </g>
           ))}
         </svg>

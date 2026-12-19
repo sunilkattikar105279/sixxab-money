@@ -51,7 +51,7 @@ export function JourneyPath({ progress, country = 'US' }: { progress?: JourneyPr
                 <text y="6" textAnchor="middle" fontSize="18" fontWeight="800" fill={done || now ? '#FFFFFF' : '#A16207'}>{done ? '✓' : s.n}</text>
                 {/* gate flags */}
                 <g transform="translate(30 -30)"><path d="M0 0v26M0 0h16l-4 5 4 5H0" stroke="#047857" strokeWidth="2" fill="rgba(46,229,157,.25)" /></g>
-                <text y="46" textAnchor="middle" fontSize="16" fontWeight="700" fill="#F4F7FB">{s.n}. {s.name}</text>
+                <text y="46" textAnchor="middle" fontSize="16" fontWeight="700" fill="#0B1F44">{s.n}. {s.name}</text>
                 <text y="64" textAnchor="middle" fontSize="12" fill="#9FB0C4">{STAGE_COACH[s.n].age}</text>
               </g>
             );
