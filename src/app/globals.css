@@ -286,6 +286,7 @@ input[type='range'] { accent-color: var(--teal); min-height: 28px; padding: 0; b
 .mhero { padding: 28px 0 8px; display: grid; gap: 18px; }
 .mhero h1 { font-size: clamp(32px, 5.4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; max-width: 16em; }
 .mhero h1 span { display: block; color: var(--teal); }
+.mhero-tag { margin: -6px 0 0; font-size: clamp(17px, 2.2vw, 22px); font-weight: 700; color: var(--text); }
 .mhero-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 960px; }
 .mhero-tiles li { background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
 .mhero-tiles b { font-size: 15px; color: var(--text); }

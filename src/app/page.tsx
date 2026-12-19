@@ -70,6 +70,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
       <main className="wrap" id="main">
         <section className="mhero" aria-label="SIXXAB Money">
           <h1>Your free money coach.<span>From first budget to lasting wealth.</span></h1>
+          <p className="mhero-tag">Six stages. One money system.</p>
           <ul className="mhero-tiles" aria-label="What you get">
             <li><b>Daily money brief</b><span>Plain English, US and India</span></li>
             <li><b>90-day plan</b><span>Built around your goal</span></li>
