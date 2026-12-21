@@ -5,7 +5,7 @@ import { EducationBar, MixBar, PracticeNav, monthYear, pct } from '@/components/
 import { MODEL_SETS, isModelMarket, stockShare, type HistoryStats, type ModelKey } from '@/lib/models';
 import { modelHistory } from '@/lib/data/models';
 
-export const metadata: Metadata = { title: 'Model portfolios for learning', description: 'Five example asset mixes for the US, India and global markets, and how each one behaved over the last five years. Education only.' };
+export const metadata: Metadata = { alternates: { canonical: '/practice/models' }, title: 'Model portfolios for learning', description: 'Five example asset mixes for the US, India and global markets, and how each one behaved over the last five years. Education only.' };
 
 const LINE: Record<ModelKey, string> = { preserve: '#7C8BA1', conservative: '#5B8DEF', balanced: '#2BB3A3', growth: '#C9A227', aggressive: '#E8705A' };
 

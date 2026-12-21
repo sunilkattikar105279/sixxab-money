@@ -7,7 +7,7 @@ import { getRotation } from '@/lib/data/rotation';
 import { signedIn } from '@/lib/viewer';
 import { LEADERS } from '@/lib/rotation';
 
-export const metadata: Metadata = { title: 'Sector rotation: where money is moving · SIXXAB Money', description: 'US and India sectors mapped by relative strength, Wyckoff phase and Elliott wave, updated every night.' };
+export const metadata: Metadata = { alternates: { canonical: '/sectors' }, title: 'Sector rotation: where money is moving', description: 'US and India sectors mapped by relative strength, Wyckoff phase and Elliott wave, updated every night.' };
 
 export default async function Sectors({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams;

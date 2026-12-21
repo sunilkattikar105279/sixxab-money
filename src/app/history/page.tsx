@@ -4,7 +4,7 @@ import { Header, Footer } from '@/components/Header';
 import { WorldMap, ShareChart, EmpireTimeline } from '@/components/EpochVisuals';
 import { EMPIRES, AVG_REIGN, MONEY_FORMS, CYCLE, FUTURE, ROADMAP, FACTORS, LEGACY_RULES, EPOCH_SOURCES, GDP_SHARE } from '@/lib/epoch';
 
-export const metadata: Metadata = { title: 'Epoch · The money story of the last 500 years', description: 'How empires made money, lost it and handed it on, 1500 to today, and what the data says about the next 200 years. By Epoch, the SIXXAB Money history agent.' };
+export const metadata: Metadata = { alternates: { canonical: '/history' }, title: 'Epoch · The money story of the last 500 years', description: 'How empires made money, lost it and handed it on, 1500 to today, and what the data says about the next 200 years. By Epoch, the SIXXAB Money history agent.' };
 
 function Gdp2075() {
   const max = Math.max(...FUTURE.gdp2075.map((g) => g.usdTn));

@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { Reel } from '@/components/Reel';
 import { policyBriefs, TOPICS, SAMPLE_BRIEF } from '@/lib/data/policy';
 import { LIBRARY } from '@/lib/media';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'World news that moves your money', description: 'Short briefs on the policy and world news that move markets, with what each means for you. Education, not investment advice.', alternates: { canonical: '/world' } };
 
 export const revalidate = 600;
 

@@ -4,7 +4,7 @@ import { getSentiment } from '@/lib/data/regime';
 import { Dial, MOOD_COL } from '@/components/SentimentGauge';
 import type { SentimentRead } from '@/lib/sentiment';
 
-export const metadata: Metadata = { title: 'Pulse · SIXXAB Sentiment', description: 'One fear-and-greed score for the US, India and world markets, with the money flows behind it.' };
+export const metadata: Metadata = { alternates: { canonical: '/sentiment' }, title: 'Pulse · SIXXAB Sentiment', description: 'One fear-and-greed score for the US, India and world markets, with the money flows behind it.' };
 export const revalidate = 600;
 
 function HistoryChart({ h }: { h: SentimentRead['history'] }) {

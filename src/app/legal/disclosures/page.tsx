@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { LegalPage } from '@/components/Legal';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Disclosures', description: 'What SIXXAB Money is and is not: education, data sources and delays, AI answers, risks.' };
+export const metadata: Metadata = { alternates: { canonical: '/legal/disclosures' }, title: 'Disclosures', description: 'What SIXXAB Money is and is not: education, data sources and delays, AI answers, risks.' };
 
 export default function Disclosures() {
   return (

@@ -4,7 +4,7 @@ import { Header, Footer } from '@/components/Header';
 import { TEAM, POWERED_BY } from '@/lib/agents/team';
 import { AGENT_SYSTEM, AUTONOMY } from '@/lib/platform';
 
-export const metadata: Metadata = { title: 'Meet the agents · SIXXAB Money', description: 'Quant, Sigma, Pulse, Ledger, Basket, Remit, Spot, Twin and the rest of the SIXXAB Money agent team, and how they work together.' };
+export const metadata: Metadata = { alternates: { canonical: '/agents' }, title: 'Meet the agents', description: 'Quant, Sigma, Pulse, Ledger, Basket, Remit, Spot, Twin and the rest of the SIXXAB Money agent team, and how they work together.' };
 
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: 'Market analysis', keys: ['quant', 'sigma', 'pulse', 'delta', 'pivot', 'moat'] },

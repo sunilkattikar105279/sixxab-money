@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LegalPage } from '@/components/Legal';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Terms of use', description: 'The terms for using SIXXAB Money.' };
+export const metadata: Metadata = { alternates: { canonical: '/legal/terms' }, title: 'Terms of use', description: 'The terms for using SIXXAB Money.' };
 
 export default function Terms() {
   return (

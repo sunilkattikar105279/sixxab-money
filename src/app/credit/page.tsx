@@ -7,7 +7,7 @@ import { CurveChart, Ladder } from '@/components/CreditCharts';
 import { creditSnapshot } from '@/lib/data/credit';
 import { HQM, UST, CREDIT, MATURITIES } from '@/lib/credit';
 
-export const metadata: Metadata = { title: 'Spread · Credit and corporate profits', description: 'The corporate bond yield curve, credit spreads and corporate profits, and how they line up with stocks and today’s market mood.' };
+export const metadata: Metadata = { alternates: { canonical: '/credit' }, title: 'Spread · Credit and corporate profits', description: 'The corporate bond yield curve, credit spreads and corporate profits, and how they line up with stocks and today’s market mood.' };
 export const revalidate = 21600;
 
 const TONE = { good: 'var(--green)', neutral: 'var(--gold)', bad: 'var(--red)' } as const;

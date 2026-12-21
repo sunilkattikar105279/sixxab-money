@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { LegalPage } from '@/components/Legal';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Privacy', description: 'What SIXXAB Money collects, why, who processes it, and your rights, including for children and parents.' };
+export const metadata: Metadata = { alternates: { canonical: '/legal/privacy' }, title: 'Privacy', description: 'What SIXXAB Money collects, why, who processes it, and your rights, including for children and parents.' };
 
 export default function Privacy() {
   return (

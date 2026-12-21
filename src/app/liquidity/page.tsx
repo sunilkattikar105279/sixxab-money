@@ -9,7 +9,7 @@ import { TIDE_COL } from '@/lib/liquidity';
 import type { Obs } from '@/lib/macro';
 
 export const revalidate = 3600;
-export const metadata: Metadata = {
+export const metadata: Metadata = { alternates: { canonical: '/liquidity' },
   title: 'Tide · M2 money supply tracker',
   description: 'Tide, the SIXXAB Money liquidity agent: US M2 money supply, real M2 and Fed net liquidity, with what the money tide means for stocks, inflation, loans, cash and India.',
 };

@@ -17,6 +17,9 @@ import { getTide } from '@/lib/data/liquidity';
 import { JourneyPath, type JourneyProgress } from '@/components/JourneyPath';
 import { getMember } from '@/lib/member';
 import { TopPromos, BriefMini, fmtDay } from '@/components/TopPromos';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export const revalidate = 300;
 
