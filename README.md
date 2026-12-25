@@ -90,3 +90,18 @@ Run `supabase/migrations/0008_manage_grow.sql`. All personal pages live under `/
 - **Manage money** `/my-money/manage`: budget vs 50/25/15/10 split, emergency fund, debts with avalanche payoff, assets and net worth.
 - **Grow money** `/my-money/grow` (18+): rules-based auto-trading on a paper account from the nightly signals and levels. The nightly ingest runs every active strategy (`src/lib/autotrade.ts`).
 - Owner only: set `SIXXAB_LIVE_TRADING=true` to mirror new orders to your own Alpaca account as bracket orders. It uses `ALPACA_TRADING_URL` (default: Alpaca paper). Public members always trade on paper.
+
+## F&O Trader (owner only, added Dec 25, 2026)
+
+Self-use Nifty options system for two accounts: Groww ₹2,00,000 (orders placed by hand) and Zerodha ₹1,00,000 (automatic through Kite Connect on days the owner arms it). Design: [F&O Trader design](https://claude.ai/artifact/BVbfZFXsh3t8XC1F3RCVxd).
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Rules | `src/lib/fo.ts`, `tests/fo.test.ts` | 1-lot sizing (lot 65), ₹2,000 risk per trade per account, 1/2/5 trades a day/week/month, weekly and monthly loss caps per account and combined, 9:45–14:30 IST window, no buying on expiry day, Grade A only |
+| Database | `supabase/migrations/0013_fo_trader.sql` | Accounts, settings, signals, orders, agent runs, proposals, append-only audit log; triggers repeat every cap so no order can bypass them; service role only |
+| Admin console | `/admin/fo` | Arm or disarm Zerodha, kill switch, pause, agent health, caps, signals and orders, rule proposals, audit log |
+| Trader view | `/my-money/fo` | Live signal card (approve or skip), Groww fill logging, open positions with Exit now, limits, results in R, journal |
+| Two-step sign-in | `/my-money/fo/2fa` | Authenticator-app check required to arm, release the kill switch or approve |
+| API | `POST /api/fo` | The actions above, admin only, rate limited |
+
+Still to build: the agents that write `fo_signals` and `fo_agent_runs` from live data, and the Zerodha order service on the static-IP server that reads approved signals and places Kite orders. Zerodha stays in simulation (`fo_accounts.simulation = true`) until the backtest, walk-forward and paper tests pass.

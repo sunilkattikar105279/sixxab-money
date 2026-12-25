@@ -30,7 +30,7 @@ export default async function MyMoneyLayout({ children }: { children: React.Reac
   return (
     <>
       <Header active="My Money" />
-      <div className="wrap"><MemberNav /></div>
+      <div className="wrap"><MemberNav owner={m.member.role === 'admin'} /></div>
       {children}
       <div className="wrap"><Footer note="Your data is private and never sold · Education, not investment advice" /></div>
     </>
