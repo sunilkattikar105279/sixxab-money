@@ -104,4 +104,9 @@ Self-use Nifty options system for two accounts: Groww ₹2,00,000 (orders placed
 | Two-step sign-in | `/my-money/fo/2fa` | Authenticator-app check required to arm, release the kill switch or approve |
 | API | `POST /api/fo` | The actions above, admin only, rate limited |
 
-Still to build: the agents that write `fo_signals` and `fo_agent_runs` from live data, and the Zerodha order service on the static-IP server that reads approved signals and places Kite orders. Zerodha stays in simulation (`fo_accounts.simulation = true`) until the backtest, walk-forward and paper tests pass.
+| Agents | `src/lib/fo-agents.ts`, `src/lib/fo-scan.ts`, `tests/fo-agents.test.ts`, `tests/fo-scan.test.ts` | Pivot (monthly/weekly/daily trend, Gate 1), 4H major move (Gate 2), 1H trend (Gate 3), 5m VWAP entry (Gate 4), Sigma (India VIX), Chain (option-chain OI), Delta (10 heavyweights), Global (S&P futures), Event (India calendar), Expiry (nearest weekly with 3+ trading days), Strike (delta 0.50–0.62, spread ≤ ₹1, stop by delta, 2R target), score out of 100, vetoes, caps. Claude: Geo (Haiku, news-shock veto only) and Explainer (Sonnet, the why text) |
+| Schedule | `.github/workflows/fo-scan.yml`, `scripts/fo-scan.ts` | 8:30 IST brief, then every 15 minutes 9:45–14:30 IST on weekdays; writes agent runs and signal cards, never orders |
+
+Data: Upstox (`UPSTOX_ACCESS_TOKEN`, refreshed daily) for Nifty candles, India VIX and the option chain; without it candles fall back to Yahoo but no chain means no signal. Flow (FII/DII) has no free feed yet, so it is left out of the score; Mentor, Ledger and Reviewer are not built yet.
+
+Still to build: the Zerodha order service on the static-IP server that reads approved signals and places Kite orders. Zerodha stays in simulation (`fo_accounts.simulation = true`) until the backtest, walk-forward and paper tests pass.
