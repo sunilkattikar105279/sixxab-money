@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
+import Script from 'next/script';
 import { SITE } from '@/lib/site';
 import { VisitTracker } from '@/components/VisitTracker';
 import './globals.css';
@@ -38,6 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <VisitTracker />
         <Analytics />
+        {/* Zabby, the SIXXAB first-level support chat, served from sixxab.ai (hand-offs go to the SIXXAB Support tab). */}
+        <Script src="https://sixxab.ai/helpdesk.js" strategy="lazyOnload" />
       </body>
     </html>
   );
