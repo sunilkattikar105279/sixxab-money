@@ -5,7 +5,7 @@ import { PortfolioChart } from '@/components/PortfolioChart';
 import data from '@/data/portfolios-US.json';
 import type { PortfolioFile } from './types';
 
-export const metadata: Metadata = { title: 'Strategy portfolios', description: 'Rules-based model portfolios from the SIXXAB Money agents: momentum, defensive, trend, all-weather, liquidity and quality. Backtested against the S&P 500 and rebalanced monthly.' };
+export const metadata: Metadata = { alternates: { canonical: '/portfolios' }, title: 'Strategy portfolios', description: 'Rules-based model portfolios from the SIXXAB Money agents: momentum, defensive, trend, all-weather, liquidity and quality. Backtested against the S&P 500 and rebalanced monthly.' };
 
 const RISK = { Low: 'var(--green)', Medium: 'var(--gold)', High: 'var(--red)' } as const;
 

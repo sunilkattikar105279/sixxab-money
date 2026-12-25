@@ -5,7 +5,7 @@ import { PaperDesk } from '@/components/PaperDesk';
 import { MODEL_SETS, isModelMarket, type ModelKey } from '@/lib/models';
 import { modelHistory } from '@/lib/data/models';
 
-export const metadata: Metadata = { title: 'Paper portfolio', description: 'Practise investing with pretend money at real end-of-day prices: build a mix, add money, rebalance. Education only.' };
+export const metadata: Metadata = { alternates: { canonical: '/practice/paper' }, title: 'Paper portfolio', description: 'Practise investing with pretend money at real end-of-day prices: build a mix, add money, rebalance. Education only.' };
 
 const KEYS: ModelKey[] = ['preserve', 'conservative', 'balanced', 'growth', 'aggressive'];
 

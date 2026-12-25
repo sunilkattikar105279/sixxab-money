@@ -6,7 +6,7 @@ import { stats, type Outcome } from '@/lib/scorecard';
 import { STAGES } from '@/lib/sixs';
 import { FOUNDING_SPOTS } from '@/lib/growth';
 
-export const metadata: Metadata = { title: 'Open metrics and scenario scorecard · SIXXAB Money', description: 'SIXXAB Money in numbers: members, weekly activity, and how every published setup played out.' };
+export const metadata: Metadata = { alternates: { canonical: '/metrics' }, title: 'Open metrics and scenario scorecard', description: 'SIXXAB Money in numbers: members, weekly activity, and how every published setup played out.' };
 export const revalidate = 600;
 
 interface Metrics { members: number; members_7d: number; founding_taken: number; weekly_active: number; checkins_30d: number; questions_7d: number; briefs: number; paper_strategies: number; stage_counts: Record<string, number> }

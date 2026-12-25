@@ -5,7 +5,7 @@ import { videos } from '@/lib/media';
 import { getPivot } from '@/lib/data/regime';
 import { PivotLadder } from '@/components/PivotLadder';
 
-export const metadata: Metadata = { title: 'Pivot · Levels' };
+export const metadata: Metadata = { alternates: { canonical: '/levels' }, title: 'Pivot · Levels' };
 export const revalidate = 600;
 
 export default async function Levels() {

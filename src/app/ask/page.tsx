@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation';
 import { Header, Footer } from '@/components/Header';
 import { AgentAsk } from '@/components/AgentAsk';
 import { bestRoute, isQuestion, search } from '@/lib/search';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Ask about any stock, topic or country', description: 'Search a stock, company, country or money topic and go straight to its page, or ask the mentor a question.', alternates: { canonical: '/ask' } };
 
 export default async function Ask({ searchParams }: { searchParams: Promise<{ q?: string; ask?: string }> }) {
   const { q, ask } = await searchParams;

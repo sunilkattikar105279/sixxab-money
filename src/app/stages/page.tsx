@@ -8,7 +8,7 @@ import { StageIcon } from '@/components/StageIcon';
 import { STAGES } from '@/lib/sixs';
 import { trackFor } from '@/lib/curriculum';
 
-export const metadata: Metadata = { title: 'Your SIXXAB Journey: six money stages from age 11 · SIXXAB Money', description: 'Find your money stage in three questions and get a free 12-week learning track, from first pocket money to legacy.' };
+export const metadata: Metadata = { alternates: { canonical: '/journey' }, title: 'Your SIXXAB Journey: six money stages from age 11', description: 'Find your money stage in three questions and get a free 12-week learning track, from first pocket money to legacy.' };
 
 export default function Journey() {
   return (

@@ -7,6 +7,9 @@ import { videos } from '@/lib/media';
 import { adminClient } from '@/lib/supabase/admin';
 import { macroSnapshot } from '@/lib/data/macro';
 import { TileGrid, RelationChart } from '@/components/MacroCharts';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'The economy in plain English: US and India', description: 'Interest rates, prices, jobs, the rupee and oil, each with what it means for your loans, savings and bills. Education, not investment advice.', alternates: { canonical: '/economy' } };
 
 export const revalidate = 3600;
 

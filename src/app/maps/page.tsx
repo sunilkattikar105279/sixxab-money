@@ -4,6 +4,9 @@ import { IndustryMap } from '@/components/IndustryMap';
 import { getStocks, heatColor } from '@/lib/data/stocks';
 import { worldTiles, FX, CURVE, fredSeries } from '@/lib/data/world';
 import type { Market } from '@/lib/data/market';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Market maps: sectors, currencies and rates', description: 'Live maps of US, India and global sectors, world markets, currencies and interest rates in one place. Education, not investment advice.', alternates: { canonical: '/maps' } };
 
 export const revalidate = 300;
 

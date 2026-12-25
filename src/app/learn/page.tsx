@@ -5,6 +5,9 @@ import { StageIcon } from '@/components/StageIcon';
 import Link from 'next/link';
 import { loadTrainings } from '@/lib/trainings-server';
 import { FORMAT_LABEL } from '@/lib/trainings';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Money lessons for every stage of life', description: 'Short money lessons from your first budget to estate planning, matched to your SIXXAB money stage. Education, not investment advice.', alternates: { canonical: '/learn' } };
 
 export const revalidate = 300;
 

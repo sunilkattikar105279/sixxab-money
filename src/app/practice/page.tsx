@@ -4,7 +4,7 @@ import { Header, Footer } from '@/components/Header';
 import { EducationBar } from '@/components/Practice';
 import { isModelMarket } from '@/lib/models';
 
-export const metadata: Metadata = { title: 'Practice · Learn to invest without risking money', description: 'Model portfolios for learning, paper portfolios at real prices, and goal planning for the US, India and global markets. Education only.' };
+export const metadata: Metadata = { alternates: { canonical: '/practice' }, title: 'Practice · Learn to invest without risking money', description: 'Model portfolios for learning, paper portfolios at real prices, and goal planning for the US, India and global markets. Education only.' };
 
 const CARDS = [
   { href: '/practice/models', tag: 'Step 1', title: 'Compare model portfolios', body: 'Five example mixes from calm to volatile, and what each one did over the last five years: growth, worst fall and how long recovery took.' },

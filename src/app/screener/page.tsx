@@ -1,5 +1,8 @@
 import { Header, Footer } from '@/components/Header';
 import { ScreenerView } from '@/components/ScreenerView';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Stock screener: scores for US and India stocks', description: 'Every stock scored 1 to 10 from trend, accumulation, business results and news, for US and Indian markets. Education, not investment advice.', alternates: { canonical: '/screener' } };
 
 export default function Screener() {
   return (

@@ -4,7 +4,7 @@ import { EducationBar, PracticeNav } from '@/components/Practice';
 import { GoalPlanner, LrsTracker, RiskQuiz } from '@/components/GoalTools';
 import { isModelMarket } from '@/lib/models';
 
-export const metadata: Metadata = { title: 'Goals and risk', description: 'Plan how much to save for a goal, learn your risk tolerance, and track your LRS headroom. Education only.' };
+export const metadata: Metadata = { alternates: { canonical: '/practice/goals' }, title: 'Goals and risk', description: 'Plan how much to save for a goal, learn your risk tolerance, and track your LRS headroom. Education only.' };
 
 export default async function Goals({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const sp = await searchParams;
