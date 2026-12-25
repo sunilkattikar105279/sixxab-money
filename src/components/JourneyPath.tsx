@@ -82,6 +82,10 @@ export function JourneyPath({ progress, country = 'US' }: { progress?: JourneyPr
         <span className="muted" style={{ fontSize: 13 }}>Move up when both gates hold for {HOLD_MONTHS} monthly check-ins in a row. Your coach checks in each month.</span>
         <Link href={progress ? '/my-money/journey' : '/journey'} className="btn btn-line" style={{ marginLeft: 'auto' }}>{progress ? 'Open my journey' : 'Take the 2-minute stage quiz'}</Link>
       </div>
+      <p style={{ margin: '12px 0 0', fontSize: 14 }}>
+        Planning a home? The same six stages take you from first budget to a home your family keeps.{' '}
+        <a href="https://sixxab.ai/estates?s=money#dream" target="_blank" rel="noopener">Make my home plan on SIXXAB Estates</a>
+      </p>
     </section>
   );
 }
