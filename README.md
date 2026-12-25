@@ -93,7 +93,7 @@ Run `supabase/migrations/0008_manage_grow.sql`. All personal pages live under `/
 
 ## F&O Trader (owner only, added Dec 25, 2026)
 
-Self-use Nifty options system for two accounts: Groww ₹2,00,000 (orders placed by hand) and Zerodha ₹1,00,000 (automatic through Kite Connect on days the owner arms it). Design: [F&O Trader design](https://claude.ai/artifact/BVbfZFXsh3t8XC1F3RCVxd).
+Self-use Nifty and stock options system for two accounts: Groww ₹2,00,000 (orders placed by hand) and Zerodha ₹1,00,000 (automatic through Kite Connect on days the owner arms it). Design: [F&O Trader design](https://claude.ai/artifact/BVbfZFXsh3t8XC1F3RCVxd).
 
 | Piece | Where | What it does |
 | --- | --- | --- |
@@ -108,5 +108,7 @@ Self-use Nifty options system for two accounts: Groww ₹2,00,000 (orders placed
 | Schedule | `.github/workflows/fo-scan.yml`, `scripts/fo-scan.ts` | 8:30 IST brief, then every 15 minutes 9:45–14:30 IST on weekdays; writes agent runs and signal cards, never orders |
 
 Data: Upstox (`UPSTOX_ACCESS_TOKEN`, refreshed daily) for Nifty candles, India VIX and the option chain; without it candles fall back to Yahoo but no chain means no signal. Flow (FII/DII) has no free feed yet, so it is left out of the score; Mentor, Ledger and Reviewer are not built yet.
+
+Stock options (added Dec 25, 2026): each scan also checks the 10 most-traded of 30 liquid F&O stocks (by the last day's traded value) with the same four gates. Stock options are monthly, use the contract's own lot size from Upstox, allow a bid-ask spread up to 1.5% of premium, score market agreement with Nifty's trend in place of heavyweight breadth, and are vetoed during the NSE F&O ban period. They share the Nifty trade and loss caps; a setup whose single lot risks more than ₹2,000 is logged, not sent. Migration `0014_fo_stocks.sql` adds `underlying` and `lot` to signals and orders. Results dates are not checked yet: each stock card says to check them before approving.
 
 Still to build: the Zerodha order service on the static-IP server that reads approved signals and places Kite orders. Zerodha stays in simulation (`fo_accounts.simulation = true`) until the backtest, walk-forward and paper tests pass.

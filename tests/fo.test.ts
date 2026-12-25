@@ -79,3 +79,23 @@ describe('tradeStats', () => {
   });
   it('is empty with no closed trades', () => { expect(tradeStats([]).closed).toBe(0); });
 });
+
+describe('stock options (larger lots)', () => {
+  it('sizes with the contract’s own lot', () => {
+    expect(lotsFor(2000, 30, 26, 1, 550)).toBe(0);      // 4 × 550 = ₹2,200
+    expect(lotsFor(2000, 30, 27, 1, 550)).toBe(1);      // 3 × 550 = ₹1,650
+    expect(riskOf(30, 27, 1, 550)).toBe(1650);
+  });
+  it('checks a stock signal at its lot and counts stock losses at their lot', () => {
+    const s = sig({ underlying: 'RELIANCE', lot: 500, entry: 30, stop: 27, target: 36 });
+    const r = checkSignal({ ...base, signal: s });
+    expect(r.allow).toBe(true); expect(r.risk.kite).toBe(1500);
+    const loss = ord({ account: 'kite', lot: 500, entry: 30, stop: 26, exit: 26, openedOn: '2026-12-28' }); // ₹2,000 each
+    const r2 = checkSignal({ ...base, orders: [loss, { ...loss, signalId: 10 }], signal: s });
+    expect(r2.lots.kite).toBe(0);                           // ₹4,000 weekly cap hit on Zerodha
+  });
+  it('shares the trade caps with Nifty', () => {
+    const r = checkSignal({ ...base, approvedSignals: [{ createdAt: '2026-12-28T04:30:00Z' }], signal: sig({ underlying: 'SBIN', lot: 750, entry: 12, stop: 10, target: 16 }) });
+    expect(r.reasons.join()).toMatch(/today/);
+  });
+});

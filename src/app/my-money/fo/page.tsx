@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FoButton, FoDecide, FoGrowwFill, FoJournal } from '@/components/FoActions';
 import { getMember } from '@/lib/member';
-import { loadFo, inr, istTime, rOf } from '@/lib/fo-data';
+import { loadFo, inr, istTime, rOf, contractName } from '@/lib/fo-data';
 import { COMBINED, TRADE_CAPS, LOT } from '@/lib/fo';
 
 export const metadata: Metadata = { title: 'F&O Trader', robots: { index: false } };
@@ -45,9 +45,9 @@ export default async function FoTrader() {
             {d.live ? <>
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}><h2 style={{ margin: 0 }}>Grade {d.live.grade} signal · score {d.live.score} · {d.live.side === 'PE' ? 'PE (put)' : 'CE (call)'}</h2><span className="gold" style={{ fontSize: 14 }}>Valid until {istTime(d.live.valid_until)}</span></div>
               <div className="grid">
-                <div className="inset"><div className="dim" style={{ fontSize: 12 }}>Contract</div><b>NIFTY {d.live.expiry} {d.live.strike} {d.live.side}</b></div>
+                <div className="inset"><div className="dim" style={{ fontSize: 12 }}>Contract</div><b>{contractName(d.live)}</b></div>
                 <div className="inset"><div className="dim" style={{ fontSize: 12 }}>Entry · stop · target</div><b>{d.live.entry} · <span className="red">{d.live.stop}</span> · <span className="green">{d.live.target}</span></b></div>
-                <div className="inset"><div className="dim" style={{ fontSize: 12 }}>Size and risk</div><b>1 lot ({LOT}) · {inr((d.live.entry - d.live.stop) * LOT)} per account</b></div>
+                <div className="inset"><div className="dim" style={{ fontSize: 12 }}>Size and risk</div><b>1 lot ({d.live.lot}) · {inr((d.live.entry - d.live.stop) * d.live.lot)} per account</b></div>
               </div>
               {d.live.gates?.length > 0 && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{d.live.gates.map((g) => <span key={g} className="tag teal">{g}</span>)}</div>}
               {d.live.why && <div className="inset"><b className="gold" style={{ fontSize: 13 }}>Why, from the Explainer (AI)</b><p style={{ margin: '4px 0 0' }}>{d.live.why}</p></div>}
@@ -61,7 +61,7 @@ export default async function FoTrader() {
 
           {approvedOpen && <section className="card" aria-label="Log Groww fill" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 style={{ margin: 0 }}>Groww: place it, then log it</h2>
-            <p style={{ margin: 0 }}>In the Groww app, buy 1 lot of NIFTY {approvedOpen.expiry} {approvedOpen.strike} {approvedOpen.side} near {approvedOpen.entry} with a stop at {approvedOpen.stop}.</p>
+            <p style={{ margin: 0 }}>In the Groww app, buy 1 lot ({approvedOpen.lot}) of {contractName(approvedOpen)} near {approvedOpen.entry} with a stop at {approvedOpen.stop}.</p>
             <FoGrowwFill signalId={approvedOpen.id} entry={approvedOpen.entry} />
           </section>}
 
@@ -69,7 +69,7 @@ export default async function FoTrader() {
             <h2 style={{ margin: 0 }}>Open positions</h2>
             {d.open.length === 0 ? <p className="muted" style={{ margin: 0 }}>No open position.</p> : d.open.map((o) => (
               <div key={o.id} className="inset" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
-                <span>{o.account === 'kite' ? 'Zerodha' : 'Groww'} · {o.lots} lot · entry {o.entry} · stop {o.stop}</span>
+                <span>{o.account === 'kite' ? 'Zerodha' : 'Groww'} · {contractName(d.signals.find((s) => s.id === o.signal_id) ?? { expiry: '', strike: 0, side: '' })} · {o.lots} lot · entry {o.entry} · stop {o.stop}</span>
                 <FoButton body={{ action: 'exit', orderId: o.id }} label="Exit now" tone="danger" />
               </div>
             ))}
@@ -109,7 +109,7 @@ export default async function FoTrader() {
         <h2 style={{ marginTop: 0 }}>Journal</h2>
         {closed.length === 0 ? <p className="muted" style={{ margin: 0 }}>Closed trades land here for your note.</p> : (
           <table><thead><tr><th>Date</th><th>Account</th><th>Result</th><th>Note and rules</th></tr></thead><tbody>
-            {closed.slice(0, 30).map((o) => { const r = rOf(o); return <tr key={o.id}><td>{o.opened_on}</td><td>{o.account === 'kite' ? 'Zerodha' : 'Groww'}</td><td className={(r ?? 0) >= 0 ? 'green' : 'red'}>{r != null ? `${r > 0 ? '+' : ''}${r}R` : '—'} · {inr(((o.exit ?? o.entry) - o.entry) * LOT * o.lots)}</td><td><FoJournal orderId={o.id} note={o.note} followed={o.rules_followed} /></td></tr>; })}
+            {closed.slice(0, 30).map((o) => { const r = rOf(o); return <tr key={o.id}><td>{o.opened_on}</td><td>{o.account === 'kite' ? 'Zerodha' : 'Groww'}</td><td className={(r ?? 0) >= 0 ? 'green' : 'red'}>{r != null ? `${r > 0 ? '+' : ''}${r}R` : '—'} · {inr(((o.exit ?? o.entry) - o.entry) * (o.lot ?? LOT) * o.lots)}</td><td><FoJournal orderId={o.id} note={o.note} followed={o.rules_followed} /></td></tr>; })}
           </tbody></table>
         )}
       </section>

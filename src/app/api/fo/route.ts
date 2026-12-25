@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getMember } from '@/lib/member';
 import { adminClient } from '@/lib/supabase/admin';
 import { checkLimits, visitorKey, WRITE_RULE } from '@/lib/ratelimit';
-import { checkSignal, dayIST, DEFAULT_ACCOUNTS, lotsFor, type FoOrder, type FoSignal } from '@/lib/fo';
+import { checkSignal, dayIST, DEFAULT_ACCOUNTS, LOT, lotsFor, type FoOrder, type FoSignal } from '@/lib/fo';
 
 // Owner-only controls for the F&O Trader: arm or disarm Zerodha, kill switch, pause, approve or skip a signal,
 // log a Groww fill, request an exit, decide a rule proposal. Postgres triggers repeat every cap.
@@ -78,11 +78,11 @@ export async function POST(req: Request) {
       }
       const [{ data: st }, { data: orders }, { data: taken }] = await Promise.all([
         db.from('fo_settings').select('*').eq('id', 1).single(),
-        db.from('fo_orders').select('signal_id, account, lots, entry, stop, exit, status, opened_on').gte('opened_on', today.slice(0, 8) + '01'),
+        db.from('fo_orders').select('signal_id, account, lots, lot, entry, stop, exit, status, opened_on').gte('opened_on', today.slice(0, 8) + '01'),
         db.from('fo_signals').select('created_at').eq('status', 'approved').gte('created_at', new Date(now.getTime() - 40 * 86_400_000).toISOString()),
       ]);
-      const sig: FoSignal = { id: s.id, grade: s.grade, score: s.score, side: s.side, expiry: s.expiry, strike: s.strike, entry: Number(s.entry), stop: Number(s.stop), target: Number(s.target), createdAt: s.created_at, validUntil: s.valid_until, status: s.status };
-      const ord: FoOrder[] = (orders ?? []).map((o) => ({ signalId: o.signal_id, account: o.account, lots: o.lots, entry: Number(o.entry), stop: Number(o.stop), exit: o.exit == null ? null : Number(o.exit), status: o.status, openedOn: o.opened_on }));
+      const sig: FoSignal = { id: s.id, underlying: s.underlying ?? 'NIFTY', lot: s.lot ?? LOT, grade: s.grade, score: s.score, side: s.side, expiry: s.expiry, strike: s.strike, entry: Number(s.entry), stop: Number(s.stop), target: Number(s.target), createdAt: s.created_at, validUntil: s.valid_until, status: s.status };
+      const ord: FoOrder[] = (orders ?? []).map((o) => ({ signalId: o.signal_id, account: o.account, lots: o.lots, lot: o.lot ?? LOT, entry: Number(o.entry), stop: Number(o.stop), exit: o.exit == null ? null : Number(o.exit), status: o.status, openedOn: o.opened_on }));
       const r = checkSignal({ signal: sig, accounts: DEFAULT_ACCOUNTS, orders: ord, approvedSignals: (taken ?? []).map((t) => ({ createdAt: t.created_at })), killSwitch: !!st?.kill_switch, pausedUntil: st?.paused_until ?? null, now });
       if (!r.allow) return fail(r.reasons.join('. '));
       await db.from('fo_signals').update({ status: 'approved', decided_at: now.toISOString() }).eq('id', b.signalId);
@@ -91,11 +91,12 @@ export async function POST(req: Request) {
       break;
     }
     case 'groww-fill': {
-      const { data: s } = await db.from('fo_signals').select('id, status, stop').eq('id', b.signalId).single();
+      const { data: s } = await db.from('fo_signals').select('id, status, stop, lot').eq('id', b.signalId).single();
       if (!s || s.status !== 'approved') return fail('Approve the card before logging a Groww fill.');
-      const lots = lotsFor(2000, b.price, Number(s.stop));
+      const lot = Number(s.lot ?? LOT);
+      const lots = lotsFor(2000, b.price, Number(s.stop), 1, lot);
       if (lots < 1) return fail('At that price one lot would risk more than ₹2,000. Exit or log the real price.');
-      const { error } = await db.from('fo_orders').insert({ signal_id: b.signalId, account: 'groww', lots: 1, entry: b.price, stop: Number(s.stop), status: 'open', placed_by: 'owner' });
+      const { error } = await db.from('fo_orders').insert({ signal_id: b.signalId, account: 'groww', lots: 1, lot, entry: b.price, stop: Number(s.stop), status: 'open', placed_by: 'owner' });
       if (error) return fail(error.message);
       await audit(`Logged Groww fill: 1 lot at ${b.price}`, { signalId: b.signalId });
       break;

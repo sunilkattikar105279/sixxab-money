@@ -27,6 +27,8 @@ export const WINDOW = { open: 9 * 60 + 45, close: 14 * 60 + 30 }; // entry windo
 
 export interface FoSignal {
   id: number;
+  underlying?: string;     // 'NIFTY' or an NSE stock symbol
+  lot?: number;            // contract lot size; Nifty is LOT
   grade: 'A' | 'B' | 'C';
   score: number;
   side: 'CE' | 'PE';
@@ -39,6 +41,7 @@ export interface FoSignal {
 
 export interface FoOrder {
   signalId: number;
+  lot?: number;            // contract lot size at the time of the order; Nifty when missing
   account: Broker;
   lots: number;
   entry: number; stop: number;
@@ -60,21 +63,21 @@ export function weekStartIST(d: Date): string {
 }
 
 /** Lots that fit the rupee budget. Bought options only: the stop must sit below the entry premium. */
-export function lotsFor(budget: number, entry: number, stop: number, maxLots = 1): number {
-  const perLot = (entry - stop) * LOT;
+export function lotsFor(budget: number, entry: number, stop: number, maxLots = 1, lot = LOT): number {
+  const perLot = (entry - stop) * lot;
   if (!(perLot > 0)) return 0;
   return Math.max(0, Math.min(maxLots, Math.floor(budget / perLot)));
 }
-export const riskOf = (entry: number, stop: number, lots: number) => Math.round((entry - stop) * LOT * lots);
+export const riskOf = (entry: number, stop: number, lots: number, lot = LOT) => Math.round((entry - stop) * lot * lots);
 
 /** Realised loss of closed orders (positive number), optionally from a date on. */
 function lossSince(orders: FoOrder[], from: string, account?: Broker): number {
   return orders.filter((o) => o.status === 'closed' && o.exit != null && o.openedOn >= from && (!account || o.account === account))
-    .reduce((s, o) => s + Math.max(0, (o.entry - (o.exit as number)) * LOT * o.lots), 0);
+    .reduce((s, o) => s + Math.max(0, (o.entry - (o.exit as number)) * (o.lot ?? LOT) * o.lots), 0);
 }
 function netSince(orders: FoOrder[], from: string, account: Broker): number {
   return orders.filter((o) => o.status === 'closed' && o.exit != null && o.openedOn >= from && o.account === account)
-    .reduce((s, o) => s + ((o.exit as number) - o.entry) * LOT * o.lots, 0);
+    .reduce((s, o) => s + ((o.exit as number) - o.entry) * (o.lot ?? LOT) * o.lots, 0);
 }
 
 export interface CheckInput {
@@ -120,11 +123,11 @@ export function checkSignal(i: CheckInput): CheckResult {
     const total = netSince(i.orders, '0000-01-01', a.broker), peak = Math.max(0, i.peakPnl?.[a.broker] ?? 0, total);
     if (weekLoss >= a.weeklyLoss) continue;
     if (peak - total >= a.drawdownToPaper) continue;
-    lots[a.broker] = lotsFor(a.maxRisk, s.entry, s.stop, a.maxLots);
-    risk[a.broker] = riskOf(s.entry, s.stop, lots[a.broker]);
+    lots[a.broker] = lotsFor(a.maxRisk, s.entry, s.stop, a.maxLots, s.lot ?? LOT);
+    risk[a.broker] = riskOf(s.entry, s.stop, lots[a.broker], s.lot ?? LOT);
   }
   if (risk.groww + risk.kite > COMBINED.perSignal) { lots.groww = 0; risk.groww = 0; reasons.push('Combined risk above ₹4,000; Groww card withheld'); }
-  if (!lots.groww && !lots.kite && !reasons.length) reasons.push('Stop too wide for 1 lot within ₹2,000');
+  if (!lots.groww && !lots.kite && !reasons.length) reasons.push(`Stop too wide: 1 lot of ${s.lot ?? LOT} risks ${riskOf(s.entry, s.stop, 1, s.lot ?? LOT)} rupees, above ₹2,000`);
 
   const blocking = reasons.filter((r) => !r.includes('Groww card withheld'));
   const allow = blocking.length === 0 && (lots.groww > 0 || lots.kite > 0);

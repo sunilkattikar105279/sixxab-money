@@ -2,8 +2,8 @@ import { adminClient } from './supabase/admin';
 import { dayIST, weekStartIST, tradeStats, LOT, type Broker, type FoOrder } from './fo';
 
 export interface FoAccountRow { broker: Broker; capital: number; max_risk: number; weekly_loss: number; monthly_loss: number; drawdown_to_paper: number; max_lots: number; simulation: boolean; armed_on: string | null }
-export interface FoSignalRow { id: number; created_at: string; valid_until: string; grade: string; score: number; side: 'CE' | 'PE'; expiry: string; strike: number; entry: number; stop: number; target: number; gates: string[]; why: string | null; vetoes: string[]; status: string; skip_reason: string | null }
-export interface FoOrderRow { id: number; signal_id: number; account: Broker; lots: number; entry: number; stop: number; exit: number | null; status: string; placed_by: string; opened_on: string; note: string | null; rules_followed: boolean | null; exit_reason: string | null }
+export interface FoSignalRow { id: number; underlying: string; lot: number; created_at: string; valid_until: string; grade: string; score: number; side: 'CE' | 'PE'; expiry: string; strike: number; entry: number; stop: number; target: number; gates: string[]; why: string | null; vetoes: string[]; status: string; skip_reason: string | null }
+export interface FoOrderRow { id: number; signal_id: number; account: Broker; lots: number; lot: number; entry: number; stop: number; exit: number | null; status: string; placed_by: string; opened_on: string; note: string | null; rules_followed: boolean | null; exit_reason: string | null }
 export interface FoAgentRow { agent: string; kind: 'code' | 'ai'; status: 'ok' | 'waiting' | 'error'; note: string | null; ran_at: string }
 
 export const AGENTS = ['Tape', 'Chain', 'Global', 'Pivot', 'Sigma', 'Flow', 'Delta', 'Macro', 'Event', 'Expiry', 'Geo', 'Strategist', 'Explainer', 'Strike', 'Risk', 'Audit', 'Mentor', 'Ledger', 'Reviewer'];
@@ -29,20 +29,20 @@ export async function loadFo() {
   if (acc.error) return { missing: true as const };
 
   const accounts = (acc.data ?? []).map((a) => ({ ...a, capital: Number(a.capital), max_risk: Number(a.max_risk), weekly_loss: Number(a.weekly_loss), monthly_loss: Number(a.monthly_loss), drawdown_to_paper: Number(a.drawdown_to_paper) })) as FoAccountRow[];
-  const signals = (sig.data ?? []).map((s) => ({ ...s, entry: Number(s.entry), stop: Number(s.stop), target: Number(s.target) })) as FoSignalRow[];
+  const signals = (sig.data ?? []).map((s) => ({ ...s, underlying: s.underlying ?? 'NIFTY', lot: s.lot ?? LOT, entry: Number(s.entry), stop: Number(s.stop), target: Number(s.target) })) as FoSignalRow[];
   const orders = (ord.data ?? []).map((o) => ({ ...o, entry: Number(o.entry), stop: Number(o.stop), exit: num(o.exit) })) as FoOrderRow[];
   const latest = new Map<string, FoAgentRow>();
   for (const r of (ag.data ?? []) as FoAgentRow[]) if (!latest.has(r.agent)) latest.set(r.agent, r);
 
-  const asFo = (o: FoOrderRow): FoOrder => ({ signalId: o.signal_id, account: o.account, lots: o.lots, entry: o.entry, stop: o.stop, exit: o.exit, status: o.status as FoOrder['status'], openedOn: o.opened_on });
-  const loss = (from: string, b?: Broker) => orders.filter((o) => o.status === 'closed' && o.exit != null && o.opened_on >= from && (!b || o.account === b)).reduce((s, o) => s + Math.max(0, (o.entry - (o.exit as number)) * LOT * o.lots), 0);
-  const net = (from: string, b?: Broker) => orders.filter((o) => o.status === 'closed' && o.exit != null && o.opened_on >= from && (!b || o.account === b)).reduce((s, o) => s + ((o.exit as number) - o.entry) * LOT * o.lots, 0);
+  const asFo = (o: FoOrderRow): FoOrder => ({ signalId: o.signal_id, account: o.account, lots: o.lots, lot: o.lot ?? LOT, entry: o.entry, stop: o.stop, exit: o.exit, status: o.status as FoOrder['status'], openedOn: o.opened_on });
+  const loss = (from: string, b?: Broker) => orders.filter((o) => o.status === 'closed' && o.exit != null && o.opened_on >= from && (!b || o.account === b)).reduce((s, o) => s + Math.max(0, (o.entry - (o.exit as number)) * (o.lot ?? LOT) * o.lots), 0);
+  const net = (from: string, b?: Broker) => orders.filter((o) => o.status === 'closed' && o.exit != null && o.opened_on >= from && (!b || o.account === b)).reduce((s, o) => s + ((o.exit as number) - o.entry) * (o.lot ?? LOT) * o.lots, 0);
   const tradedSignals = (from: string) => new Set(orders.filter((o) => o.opened_on >= from && o.status !== 'cancelled' && o.status !== 'rejected').map((o) => o.signal_id)).size;
 
   // Drawdown from the best cumulative P&L, per account, over the loaded window.
   const drawdown = (b: Broker) => {
     let run = 0, peak = 0;
-    for (const o of [...orders].reverse()) if (o.account === b && o.status === 'closed' && o.exit != null) { run += (o.exit - o.entry) * LOT * o.lots; peak = Math.max(peak, run); }
+    for (const o of [...orders].reverse()) if (o.account === b && o.status === 'closed' && o.exit != null) { run += (o.exit - o.entry) * (o.lot ?? LOT) * o.lots; peak = Math.max(peak, run); }
     return peak - run;
   };
 
@@ -72,3 +72,6 @@ export type FoData = NonNullable<Awaited<ReturnType<typeof loadFo>>>;
 export const inr = (n: number) => (n < 0 ? '−₹' : '₹') + Math.abs(Math.round(n)).toLocaleString('en-IN');
 export const istTime = (iso: string) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
 export const rOf = (o: { entry: number; stop: number; exit: number | null }) => (o.exit == null || o.entry <= o.stop ? null : Math.round(((o.exit - o.entry) / (o.entry - o.stop)) * 100) / 100);
+
+/** 'NIFTY 2027-01-12 25300 PE' or 'SBIN 2027-01-26 820 CE'. */
+export const contractName = (s: { underlying?: string | null; expiry: string; strike: number; side: string }) => `${s.underlying ?? 'NIFTY'} ${s.expiry} ${s.strike} ${s.side}`;

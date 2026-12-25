@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Header, Footer } from '@/components/Header';
 import { FoButton } from '@/components/FoActions';
 import { getMember } from '@/lib/member';
-import { loadFo, inr, istTime, rOf, type FoAccountRow } from '@/lib/fo-data';
+import { loadFo, inr, istTime, rOf, contractName, type FoAccountRow } from '@/lib/fo-data';
 import { COMBINED, TRADE_CAPS } from '@/lib/fo';
 
 export const metadata: Metadata = { title: 'F&O Trader · Admin console', robots: { index: false } };
@@ -33,7 +33,7 @@ export default async function FoAdmin() {
       <main className="wrap" id="main" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <section className="bar">
           <span className="tag gold">Owner · F&amp;O Trader</span>
-          <span style={{ flex: '1 1 420px' }}>Nifty options, Groww ₹2,00,000 manual and Zerodha ₹1,00,000 automatic. Only you can see this page. <Link href="/my-money/fo">Trader view</Link> · <Link href="/my-money/fo/2fa">Two-step sign-in</Link></span>
+          <span style={{ flex: '1 1 420px' }}>Nifty and top-10 stock options, Groww ₹2,00,000 manual and Zerodha ₹1,00,000 automatic. Only you can see this page. <Link href="/my-money/fo">Trader view</Link> · <Link href="/my-money/fo/2fa">Two-step sign-in</Link></span>
         </section>
 
         {!d && <section className="card"><p className="muted" style={{ margin: 0 }}>Supabase isn’t configured here, so there is nothing to show.</p></section>}
@@ -106,8 +106,8 @@ export default async function FoAdmin() {
                   {d.signals.map((s) => {
                     const os = d.orders.filter((o) => o.signal_id === s.id);
                     const k = os.find((o) => o.account === 'kite'), g = os.find((o) => o.account === 'groww');
-                    const pnl = os.reduce((t, o) => t + (o.exit == null ? 0 : (o.exit - o.entry) * 65 * o.lots), 0), r = k ? rOf(k) : g ? rOf(g) : null;
-                    return <tr key={s.id}><td>{istTime(s.created_at)}</td><td>{s.grade} · {s.score}</td><td>NIFTY {s.expiry} {s.strike} {s.side}</td><td>{s.status}{s.skip_reason ? `: ${s.skip_reason}` : ''}</td><td>{k ? `${k.status} ${k.entry}` : '—'}</td><td>{g ? `${g.status} ${g.entry}` : '—'}</td><td className={pnl >= 0 ? 'green' : 'red'}>{r != null ? `${r > 0 ? '+' : ''}${r}R · ${inr(pnl)}` : '—'}</td></tr>;
+                    const pnl = os.reduce((t, o) => t + (o.exit == null ? 0 : (o.exit - o.entry) * (o.lot ?? 65) * o.lots), 0), r = k ? rOf(k) : g ? rOf(g) : null;
+                    return <tr key={s.id}><td>{istTime(s.created_at)}</td><td>{s.grade} · {s.score}</td><td>{contractName(s)} · lot {s.lot}</td><td>{s.status}{s.skip_reason ? `: ${s.skip_reason}` : ''}</td><td>{k ? `${k.status} ${k.entry}` : '—'}</td><td>{g ? `${g.status} ${g.entry}` : '—'}</td><td className={pnl >= 0 ? 'green' : 'red'}>{r != null ? `${r > 0 ? '+' : ''}${r}R · ${inr(pnl)}` : '—'}</td></tr>;
                   })}
                 </tbody></table>
               )}

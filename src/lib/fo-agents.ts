@@ -122,10 +122,12 @@ export function pickExpiry(expiries: string[], today: string): string | null {
 export interface Leg { ltp: number; bid: number; ask: number; delta: number; iv: number; oi: number; oiChange: number }
 export interface ChainRow { strike: number; ce: Leg; pe: Leg }
 
-/** Strike with |delta| nearest 0.55 inside 0.50–0.62, with a bid-ask spread of ₹1 or less. */
-export function pickStrike(rows: ChainRow[], side: Side): { strike: number; ltp: number; delta: number; iv: number } | null {
+/** Strike with |delta| nearest 0.55 inside 0.50–0.62, with a bid-ask spread of ₹1 or less (or, for stock options,
+ *  within maxSpreadPct of the premium). */
+export function pickStrike(rows: ChainRow[], side: Side, opts: { maxSpreadPct?: number } = {}): { strike: number; ltp: number; delta: number; iv: number } | null {
+  const tight = (l: Leg) => l.ask - l.bid <= 1 || (opts.maxSpreadPct != null && l.ask - l.bid <= opts.maxSpreadPct * l.ltp);
   const legs = rows.map((r) => ({ strike: r.strike, leg: side === 'CE' ? r.ce : r.pe }))
-    .filter(({ leg }) => leg && Math.abs(leg.delta) >= 0.5 && Math.abs(leg.delta) <= 0.62 && leg.ask - leg.bid <= 1 && leg.ltp > 0)
+    .filter(({ leg }) => leg && Math.abs(leg.delta) >= 0.5 && Math.abs(leg.delta) <= 0.62 && leg.ask > leg.bid && tight(leg) && leg.ltp > 0)
     .sort((a, b) => Math.abs(Math.abs(a.leg.delta) - 0.55) - Math.abs(Math.abs(b.leg.delta) - 0.55));
   const x = legs[0];
   return x ? { strike: x.strike, ltp: x.leg.ltp, delta: x.leg.delta, iv: x.leg.iv } : null;
@@ -154,3 +156,12 @@ export const globalFactor = (changePct: number | null, side: Side): number | und
 
 /** Share of heavyweights on the trade's side of their daily 20 EMA. */
 export const breadthFactor = (above: number, total: number, side: Side): number | undefined => (!total ? undefined : side === 'CE' ? above / total : (total - above) / total);
+
+/** Most-traded stocks first, by the last day's traded value (close × volume). */
+export function rankByValue(stocks: { symbol: string; bars: Bar[] }[], n: number): string[] {
+  return stocks.filter((s) => s.bars.length).map((s) => ({ s: s.symbol, v: s.bars.at(-1)!.c * s.bars.at(-1)!.v }))
+    .filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, n).map((x) => x.s);
+}
+
+/** A stock trade with Nifty's allowed side scores 1, against it 0, Nifty undecided 0.5. */
+export const marketFactor = (niftySide: Side | null, side: Side): number => (niftySide == null ? 0.5 : niftySide === side ? 1 : 0);

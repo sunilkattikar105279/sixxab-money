@@ -59,8 +59,9 @@ const deps = (over: Partial<ScanDeps> = {}): ScanDeps => ({
     : symbol.includes('Nifty') ? (tf === '1d' ? D1 : tf === '1h' ? hourly() : fiveMin())
     : Array.from({ length: 40 }, (_, i) => ({ t: i * DAY, o: 1000 - i, h: 1002 - i, l: 998 - i, c: 999 - i, v: 1 })),
   usFutures: async () => [{ t: 0, o: 0, h: 0, l: 0, c: 6000, v: 0 }, { t: 1, o: 0, h: 0, l: 0, c: 5976, v: 0 }],
-  expiries: async () => ['2027-01-05', '2027-01-12'],
+  contracts: async (u) => (u === 'NIFTY' ? { expiries: ['2027-01-05', '2027-01-12'], lot: 65 } : { expiries: ['2027-01-26', '2027-02-23'], lot: 50 }),
   chain: async () => ({ spot: S - 45, rows: chainRows }),
+  banList: async () => [],
   geo: async () => ({ shock: false, note: 'No shock alerts' }),
   explain: async () => 'Explainer text',
   ...over,
@@ -121,5 +122,40 @@ describe('F&O scan', () => {
     const r = await runScan(db, new Date('2027-01-04T03:50:00Z'), 'scan', deps());
     expect(r.runs.find((x) => x.agent === 'Strategist')!.note).toMatch(/window|session/);
     expect(inserts.fo_signals).toBeUndefined();
+  });
+});
+
+// A stock with the same chart as the Nifty case above; Nifty itself has no 5m retest this time.
+const flat5m = () => fiveMin().slice(0, 53);
+const withVolume = (bars: Bar[]) => bars.map((b) => ({ ...b, v: 1e6 }));
+const stockDeps = (lot: number, ban: string[] = []) => deps({
+  bars: async (symbol, tf) => symbol.includes('VIX') ? [{ t: 0, o: 12, h: 13, l: 12, c: 12.4, v: 0 }, { t: 1, o: 12, h: 13, l: 12, c: 12.5, v: 0 }]
+    : symbol.includes('Nifty') ? (tf === '1d' ? D1 : tf === '1h' ? hourly() : flat5m())
+    : symbol === 'SBIN' ? (tf === '1d' ? withVolume(D1) : tf === '1h' ? hourly() : withVolume(fiveMin()))
+    : Array.from({ length: 40 }, (_, i) => ({ t: i * DAY, o: 1000 - i, h: 1002 - i, l: 998 - i, c: 999 - i, v: 1 })),
+  contracts: async (u) => (u === 'NIFTY' ? { expiries: ['2027-01-05', '2027-01-12'], lot: 65 } : { expiries: ['2027-01-26'], lot }),
+  banList: async () => ban,
+});
+
+describe('F&O scan on stocks', () => {
+  it('sends a stock option card when a top-traded stock qualifies and Nifty does not', async () => {
+    const { db, inserts } = fakeDb();
+    const r = await runScan(db, NOW, 'scan', stockDeps(50));
+    const sig = (inserts.fo_signals ?? [])[0] as Record<string, unknown> | undefined;
+    expect(r.signal?.underlying).toBe('SBIN'); expect(r.signal?.status).toBe('sent');
+    expect(sig?.lot).toBe(50); expect(sig?.expiry).toBe('2027-01-26');
+    expect((Number(sig?.entry) - Number(sig?.stop)) * 50).toBeLessThanOrEqual(2000);
+    expect(r.runs.find((x) => x.agent === 'Stocks')!.note).toMatch(/SBIN PE A/);
+  });
+  it('logs, not sends, a stock setup whose one lot risks more than ₹2,000', async () => {
+    const { db } = fakeDb();
+    const r = await runScan(db, NOW, 'scan', stockDeps(500));
+    expect(r.signal?.status).toBe('logged');
+    expect(r.runs.find((x) => x.agent === 'Risk')!.note).toMatch(/above ₹2,000/);
+  });
+  it('vetoes a stock in the F&O ban period', async () => {
+    const { db } = fakeDb();
+    const r = await runScan(db, NOW, 'scan', stockDeps(50, ['SBIN']));
+    expect(r.signal?.status).toBe('vetoed');
   });
 });

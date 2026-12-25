@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Bar } from '@/lib/ta/bars';
-import { gate1, fourHour, gate2, gate3, gate4, scoreOf, vetoesOf, pickExpiry, pickStrike, premiumPlan, chainFactor, volFactor, type ChainRow } from '@/lib/fo-agents';
+import { gate1, fourHour, gate2, gate3, gate4, scoreOf, vetoesOf, pickExpiry, pickStrike, premiumPlan, chainFactor, volFactor, rankByValue, marketFactor, type ChainRow } from '@/lib/fo-agents';
 
 // 9:15 IST on Mon Dec 28, 2026 = 03:45 UTC
 const T0 = Date.parse('2026-12-28T03:45:00Z');
@@ -117,5 +117,20 @@ describe('factor scores', () => {
   });
   it('prefers calm volatility for buying options', () => {
     expect(volFactor(12.5)).toBe(1); expect(volFactor(17)).toBe(0.4); expect(volFactor(22)).toBe(0);
+  });
+});
+
+describe('stock options', () => {
+  it('ranks stocks by last day’s traded value and keeps the top N', () => {
+    const b = (c: number, v: number): Bar[] => [bar(0, c, c, c, c, v)];
+    expect(rankByValue([{ symbol: 'A', bars: b(100, 1e6) }, { symbol: 'B', bars: b(2000, 1e6) }, { symbol: 'C', bars: b(500, 1e6) }, { symbol: 'D', bars: [] }], 2)).toEqual(['B', 'C']);
+  });
+  it('allows a wider spread on cheap stock options as a share of premium', () => {
+    const rows: ChainRow[] = [{ strike: 800, ce: { ltp: 40, bid: 39.5, ask: 40.5, delta: 0.55, iv: 25, oi: 1, oiChange: 1 }, pe: { ltp: 30, bid: 29, ask: 31, delta: -0.55, iv: 25, oi: 1, oiChange: 1 } }];
+    expect(pickStrike(rows, 'PE')).toBeNull();                          // ₹2 spread fails the ₹1 rule
+    expect(pickStrike(rows, 'PE', { maxSpreadPct: 0.07 })?.strike).toBe(800); // 2 / 30 = 6.7%
+  });
+  it('scores a stock trade by whether Nifty points the same way', () => {
+    expect(marketFactor('PE', 'PE')).toBe(1); expect(marketFactor(null, 'PE')).toBe(0.5); expect(marketFactor('CE', 'PE')).toBe(0);
   });
 });
