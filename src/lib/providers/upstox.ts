@@ -5,7 +5,7 @@ import type { Bar } from '../ta/bars';
 let instruments: Map<string, string> | null = null;
 
 /** Maps NSE trading symbols (e.g. RELIANCE) to Upstox instrument keys (e.g. NSE_EQ|INE002A01018). */
-async function instrumentKey(symbol: string): Promise<string | null> {
+export async function instrumentKey(symbol: string): Promise<string | null> {
   if (symbol.includes('|')) return symbol; // already an instrument key, e.g. NSE_INDEX|Nifty 50
   if (!instruments) {
     instruments = new Map();

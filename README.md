@@ -90,3 +90,25 @@ Run `supabase/migrations/0008_manage_grow.sql`. All personal pages live under `/
 - **Manage money** `/my-money/manage`: budget vs 50/25/15/10 split, emergency fund, debts with avalanche payoff, assets and net worth.
 - **Grow money** `/my-money/grow` (18+): rules-based auto-trading on a paper account from the nightly signals and levels. The nightly ingest runs every active strategy (`src/lib/autotrade.ts`).
 - Owner only: set `SIXXAB_LIVE_TRADING=true` to mirror new orders to your own Alpaca account as bracket orders. It uses `ALPACA_TRADING_URL` (default: Alpaca paper). Public members always trade on paper.
+
+## F&O Trader (owner only, added Dec 25, 2026)
+
+Self-use Nifty and stock options system for two accounts: Groww ₹2,00,000 (orders placed by hand) and Zerodha ₹1,00,000 (automatic through Kite Connect on days the owner arms it). Design: [F&O Trader design](https://claude.ai/artifact/BVbfZFXsh3t8XC1F3RCVxd).
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Rules | `src/lib/fo.ts`, `tests/fo.test.ts` | 1-lot sizing (lot 65), ₹2,000 risk per trade per account, 1/2/5 trades a day/week/month, weekly and monthly loss caps per account and combined, 9:45–14:30 IST window, no buying on expiry day, Grade A only |
+| Database | `supabase/migrations/0013_fo_trader.sql` | Accounts, settings, signals, orders, agent runs, proposals, append-only audit log; triggers repeat every cap so no order can bypass them; service role only |
+| Admin console | `/admin/fo` | Arm or disarm Zerodha, kill switch, pause, agent health, caps, signals and orders, rule proposals, audit log |
+| Trader view | `/my-money/fo` | Live signal card (approve or skip), Groww fill logging, open positions with Exit now, limits, results in R, journal |
+| Two-step sign-in | `/my-money/fo/2fa` | Authenticator-app check required to arm, release the kill switch or approve |
+| API | `POST /api/fo` | The actions above, admin only, rate limited |
+
+| Agents | `src/lib/fo-agents.ts`, `src/lib/fo-scan.ts`, `tests/fo-agents.test.ts`, `tests/fo-scan.test.ts` | Pivot (monthly/weekly/daily trend, Gate 1), 4H major move (Gate 2), 1H trend (Gate 3), 5m VWAP entry (Gate 4), Sigma (India VIX), Chain (option-chain OI), Delta (10 heavyweights), Global (S&P futures), Event (India calendar), Expiry (nearest weekly with 3+ trading days), Strike (delta 0.50–0.62, spread ≤ ₹1, stop by delta, 2R target), score out of 100, vetoes, caps. Claude: Geo (Haiku, news-shock veto only) and Explainer (Sonnet, the why text) |
+| Schedule | `.github/workflows/fo-scan.yml`, `scripts/fo-scan.ts` | 8:30 IST brief, then every 15 minutes 9:45–14:30 IST on weekdays; writes agent runs and signal cards, never orders |
+
+Data: Upstox (`UPSTOX_ACCESS_TOKEN`, refreshed daily) for Nifty candles, India VIX and the option chain; without it candles fall back to Yahoo but no chain means no signal. Flow (FII/DII) has no free feed yet, so it is left out of the score; Mentor, Ledger and Reviewer are not built yet.
+
+Stock options (added Dec 25, 2026): each scan also checks the 10 most-traded of 30 liquid F&O stocks (by the last day's traded value) with the same four gates. Stock options are monthly, use the contract's own lot size from Upstox, allow a bid-ask spread up to 1.5% of premium, score market agreement with Nifty's trend in place of heavyweight breadth, and are vetoed during the NSE F&O ban period. They share the Nifty trade and loss caps; a setup whose single lot risks more than ₹2,000 is logged, not sent. Migration `0014_fo_stocks.sql` adds `underlying` and `lot` to signals and orders. Results dates are not checked yet: each stock card says to check them before approving.
+
+Still to build: the Zerodha order service on the static-IP server that reads approved signals and places Kite orders. Zerodha stays in simulation (`fo_accounts.simulation = true`) until the backtest, walk-forward and paper tests pass.
