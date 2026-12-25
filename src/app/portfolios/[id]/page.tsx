@@ -34,7 +34,7 @@ export default async function Portfolio({ params }: { params: Promise<{ id: stri
               ['Total return', `${r.totalReturnPct}%`, `S&P 500 ${r.benchTotalReturnPct}%`],
               ['Worst fall', `−${r.maxDrawdownPct}%`, `S&P 500 −${r.benchMaxDrawdownPct}%`],
               ['Volatility', `${r.volPct}% a year`, `best year ${r.bestYearPct ?? '—'}% · worst ${r.worstYearPct ?? '—'}%`],
-            ].map(([a, b, c]) => <article key={a} className="card"><div className="tag dim">{a}</div><div style={{ font: '700 26px var(--head)', color: '#fff' }}>{b}</div><div className="muted" style={{ fontSize: 13 }}>{c}</div></article>)}
+            ].map(([a, b, c]) => <article key={a} className="card"><div className="tag dim">{a}</div><div style={{ font: '700 26px var(--head)', color: 'var(--text)' }}>{b}</div><div className="muted" style={{ fontSize: 13 }}>{c}</div></article>)}
           </section>
           <section className="card" aria-label="Growth chart"><h2 style={{ marginBottom: 6 }}>Backtest: {r.curve[0]?.d} to {r.curve.at(-1)?.d}</h2><PortfolioChart curve={r.curve} /></section>
           <section className="card" aria-label="Year by year">

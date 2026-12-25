@@ -37,7 +37,7 @@ export function RiskMeter({ r, compact = false }: { r: RegimeRead | null; compac
         <div style={{ width: `calc(${pct(b)} - ${pct(a)})`, background: COLOR.normal, opacity: 0.5 }} />
         <div style={{ width: `calc(${pct(c)} - ${pct(b)})`, background: COLOR.elevated, opacity: 0.5 }} />
         <div style={{ flex: 1, background: COLOR.panic, opacity: 0.5 }} />
-        <div style={{ position: 'absolute', left: pct(r.level), top: -2, bottom: -2, width: 3, background: '#fff', transform: 'translateX(-1px)' }} />
+        <div style={{ position: 'absolute', left: pct(r.level), top: -2, bottom: -2, width: 3, background: 'var(--text)', transform: 'translateX(-1px)' }} />
       </div>
       <div className="dim" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginTop: 2 }}><span>calm</span><span>{a}</span><span>{b}</span><span>{c}</span><span>panic</span></div>
       <p style={{ margin: '8px 0 4px' }}>{ZONE_WORDS[r.zone]}. {r.summary.split('. ').slice(1).join('. ')}</p>

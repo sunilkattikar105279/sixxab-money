@@ -52,7 +52,7 @@ async function World() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 12 }}><h2>World markets today</h2><span className="dim" style={{ fontSize: 12 }}>{asOf ?? 'awaiting data'}</span></div>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, 76px)`, gap: 6, overflowX: 'auto', minWidth: 0 }}>
         {tiles.map((t) => (
-          <div key={t.code} title={`${t.name} (${t.etf}): ${pct(t.changePct)}`} style={{ gridColumn: t.col + 1, gridRow: t.row + 1, background: heatColor(t.changePct), borderRadius: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', textAlign: 'center', minWidth: 64 }}>
+          <div key={t.code} title={`${t.name} (${t.etf}): ${pct(t.changePct)}`} style={{ gridColumn: t.col + 1, gridRow: t.row + 1, background: heatColor(t.changePct), borderRadius: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text)', textAlign: 'center', minWidth: 64 }}>
             <span style={{ font: '700 14px var(--head)' }}>{t.code}</span>
             <span style={{ font: '600 12px var(--mono)' }}>{pct(t.changePct)}</span>
           </div>
@@ -99,8 +99,8 @@ async function Rates() {
           <polyline fill="none" stroke="#4FD1B8" strokeWidth="3" points={pts.map((p, i) => (p.d ? `${xs(i)},${ys(p.d.value)}` : '')).filter(Boolean).join(' ')} />
           {pts.map((p, i) => (
             <g key={p.label}>
-              <text x={xs(i)} y={H - 14} fill="#A9B8CC" fontSize="12" textAnchor="middle">{p.label}</text>
-              {p.d && <><circle cx={xs(i)} cy={ys(p.d.value)} r="4" fill="#D4A84B" /><text x={xs(i)} y={ys(p.d.value) - 10} fill="#E6EDF6" fontSize="12" textAnchor="middle">{p.d.value.toFixed(2)}%</text></>}
+              <text x={xs(i)} y={H - 14} fill="#4B5563" fontSize="12" textAnchor="middle">{p.label}</text>
+              {p.d && <><circle cx={xs(i)} cy={ys(p.d.value)} r="4" fill="#A16207" /><text x={xs(i)} y={ys(p.d.value) - 10} fill="#0B1F44" fontSize="12" textAnchor="middle">{p.d.value.toFixed(2)}%</text></>}
             </g>
           ))}
         </svg>

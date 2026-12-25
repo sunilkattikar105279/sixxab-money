@@ -10,7 +10,7 @@ const PATHS: Record<number, React.ReactNode> = {
 
 export function StageIcon({ n, size = 36 }: { n: number; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="#D4A84B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="#A16207" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {PATHS[n]}
     </svg>
   );

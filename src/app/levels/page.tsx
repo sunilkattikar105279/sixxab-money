@@ -26,9 +26,9 @@ export default async function Levels() {
         <section className="card" aria-label="How to read this">
           <h2>How to read a Pivot card</h2>
           <div className="grid" style={{ marginTop: 10 }}>
-            <div className="inset"><b style={{ color: '#FF5C7A' }}>Red band</b>: supply, where sellers stepped in before. A 1-hour close above it opens the bullish scenario.</div>
-            <div className="inset"><b style={{ color: '#2EE59D' }}>Green band</b>: demand, where buyers stepped in before. A 1-hour close below it opens the bearish scenario.</div>
-            <div className="inset"><b style={{ color: '#D4A84B' }}>Dashed lines</b>: daily break levels, the last daily swing high and low. They are the next stops in each scenario.</div>
+            <div className="inset"><b style={{ color: '#BE123C' }}>Red band</b>: supply, where sellers stepped in before. A 1-hour close above it opens the bullish scenario.</div>
+            <div className="inset"><b style={{ color: '#047857' }}>Green band</b>: demand, where buyers stepped in before. A 1-hour close below it opens the bearish scenario.</div>
+            <div className="inset"><b style={{ color: '#A16207' }}>Dashed lines</b>: daily break levels, the last daily swing high and low. They are the next stops in each scenario.</div>
           </div>
         </section>
         <section className="card"><h2>Nifty 50 and India</h2><p className="muted" style={{ margin: 0 }}>India levels are held until SIXXAB Money is a SEBI-registered research analyst. Tape still covers the India close every day in the daily brief.</p></section>

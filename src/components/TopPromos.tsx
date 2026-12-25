@@ -83,7 +83,7 @@ export function BriefMini({ brief, thumb }: { brief?: Video; thumb?: string | nu
       <div className="brief-thumb" aria-hidden="true" style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}><span className="play">▶</span><span className="thumb-tag">DAILY BRIEF</span></div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
         <div className="tag teal">Today’s daily brief · {fmtDay(brief.date)}</div>
-        <div style={{ font: '700 18px var(--head)', color: '#fff' }}>{brief.title.replace(/^Daily brief:\s*/, '')}</div>
+        <div style={{ font: '700 18px var(--head)', color: 'var(--text)' }}>{brief.title.replace(/^Daily brief:\s*/, '')}</div>
         <div className="muted" style={{ fontSize: 13 }}>About 1 minute · US and India close, risk meter, levels</div>
         <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--teal)' }}>Watch on Instagram →</div>
       </div>

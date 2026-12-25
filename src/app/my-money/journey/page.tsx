@@ -5,8 +5,10 @@ import { STAGES, stageOf, canPromote, gatesMet, netWorthProgress, formatMoney, H
 import { normalizeMoney, netWorth } from '@/lib/money';
 import { StageIcon } from '@/components/StageIcon';
 import { PlanList } from '@/components/PlanList';
-import { VideoRail } from '@/components/VideoRail';
-import { videos } from '@/lib/media';
+import Link from 'next/link';
+import { TrainingCard } from '@/components/TrainingCard';
+import { visibleTo } from '@/lib/trainings';
+import { loadTrainings } from '@/lib/trainings-server';
 import { CheckinForm, PromoteButton } from '@/components/JourneyActions';
 import { JourneyPath } from '@/components/JourneyPath';
 
@@ -29,7 +31,7 @@ export default async function Journey() {
   const suggestedNw = current?.netWorth ?? netWorth(normalizeMoney(money?.data)).netWorth;
   const streak = streakOf(list, s, me.country);
   const fmt = (v: number) => formatMoney(v, me.country);
-  const clips = await videos({ stage: s.n, limit: 6 });
+  const trainings = visibleTo((await loadTrainings()).list, me.adult).filter((t) => t.stage === s.n);
   const wk = weekOf(me.joinedAt), tr = trackFor(s.n), lesson = tr.lessons[wk - 1];
 
   return (
@@ -79,7 +81,10 @@ export default async function Journey() {
             <PlanList initial={(plan?.goals as { goal: string; how: string; done: boolean }[]) ?? []} canSave />
           </section>
 
-          <VideoRail title={`Videos for the ${s.name} stage`} items={clips} />
+          <section aria-labelledby="jt-h" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 }}><h2 id="jt-h">Trainings for the {s.name} stage</h2><Link href="/my-money/trainings">See all →</Link></div>
+            {trainings.length ? <div className="uc-grid">{trainings.slice(0, 2).map((t) => <TrainingCard key={t.id} t={t} compact />)}</div> : <p className="muted" style={{ margin: 0 }}>New trainings for this stage are on the way.</p>}
+          </section>
         </div>
 
         <aside className="side">

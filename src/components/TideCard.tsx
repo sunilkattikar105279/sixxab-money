@@ -23,9 +23,9 @@ export function TideDial({ score, size = 200 }: { score: number; size?: number }
   return (
     <svg viewBox={`0 0 ${size} ${size / 2 + 26}`} width={size} role="img" aria-label={`Tide score ${score} of 100`}>
       {BANDS.map(([a, b, m]) => <path key={m} d={arc(a, b)} stroke={TIDE_COL[m]} strokeWidth={12} fill="none" opacity={0.85} />)}
-      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#fff" strokeWidth={3} strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r={6} fill="#fff" />
-      <text x={cx} y={cy - 22} textAnchor="middle" fontSize={size / 6} fontWeight={800} fill="#fff">{score}</text>
+      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="var(--text)" strokeWidth={3} strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r={6} fill="var(--text)" />
+      <text x={cx} y={cy - 22} textAnchor="middle" fontSize={size / 6} fontWeight={800} fill="var(--text)">{score}</text>
       <text x={14} y={cy + 20} fontSize={10} fill="var(--dim)">Draining</text>
       <text x={size - 14} y={cy + 20} fontSize={10} fill="var(--dim)" textAnchor="end">Flooding</text>
     </svg>

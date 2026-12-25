@@ -64,8 +64,8 @@ export function AgentAsk({ title, suggestions, initial, autoRun }: { title: stri
               {a.ledgerId && (
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, fontSize: 12 }} className="dim">
                   Was this helpful?
-                  <button type="button" aria-label="Helpful" aria-pressed={rated === 'up'} onClick={() => rate('up')} style={{ minWidth: 44, minHeight: 36, borderRadius: 8, border: '1px solid var(--line2)', background: rated === 'up' ? 'var(--teal)' : 'transparent', color: rated === 'up' ? '#0B1B33' : 'var(--text)', cursor: 'pointer' }}>Yes</button>
-                  <button type="button" aria-label="Not helpful" aria-pressed={rated === 'down'} onClick={() => rate('down')} style={{ minWidth: 44, minHeight: 36, borderRadius: 8, border: '1px solid var(--line2)', background: rated === 'down' ? 'var(--red)' : 'transparent', color: rated === 'down' ? '#0B1B33' : 'var(--text)', cursor: 'pointer' }}>No</button>
+                  <button type="button" aria-label="Helpful" aria-pressed={rated === 'up'} onClick={() => rate('up')} style={{ minWidth: 44, minHeight: 36, borderRadius: 8, border: '1px solid var(--line2)', background: rated === 'up' ? 'var(--teal)' : 'transparent', color: rated === 'up' ? '#FFFFFF' : 'var(--text)', cursor: 'pointer' }}>Yes</button>
+                  <button type="button" aria-label="Not helpful" aria-pressed={rated === 'down'} onClick={() => rate('down')} style={{ minWidth: 44, minHeight: 36, borderRadius: 8, border: '1px solid var(--line2)', background: rated === 'down' ? 'var(--red)' : 'transparent', color: rated === 'down' ? '#FFFFFF' : 'var(--text)', cursor: 'pointer' }}>No</button>
                   {rated && <span>Thanks: feedback goes to the learning review, not straight into the agent.</span>}
                 </div>
               )}

@@ -42,8 +42,8 @@ export async function yahooBars(symbol: string, tf: '1m' | '5m' | '15m' | '1h' |
       ts.forEach((t, i) => {
         let o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i];
         const last = i === ts.length - 1;
-        if (tf === '1d' && last && start != null && end != null && t >= start - 86_400 && t <= end) {
-          // Today's daily bar: keep it only once the session has closed (never a mid-session price as a "close"),
+        if (tf === '1d' && last && start != null && end != null && t >= start - 12 * 3600 && t <= end) {
+          // Today's daily bar (stamped at or just before today's open; yesterday's bar sits a full day earlier and is never touched): keep it only once the session has closed (never a mid-session price as a "close"),
           // and fill it from the quote summary because Yahoo often leaves the bar's own close empty for hours.
           if (now < end && !y.includes('=')) return; // futures (gold, Brent) trade nearly round the clock: keep the latest settle
           if (c == null && m?.regularMarketPrice != null && (m.regularMarketTime ?? 0) >= start) {

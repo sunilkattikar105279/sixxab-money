@@ -38,7 +38,7 @@ export default async function Credit() {
 
           <h2 id="curve">The corporate yield curve</h2>
           <section className="card" aria-label="Corporate and Treasury yield curves">
-            <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>What high-quality companies pay to borrow for 1 to 30 years, against the US government. The gap is the credit spread. Corporate curve slope (30-year minus 2-year): <b style={{ color: '#fff' }}>{c.corpSlope === null ? '—' : `${c.corpSlope >= 0 ? '+' : ''}${c.corpSlope.toFixed(2)} pts`}</b>; Treasury: <b style={{ color: '#fff' }}>{c.ustSlope === null ? '—' : `${c.ustSlope >= 0 ? '+' : ''}${c.ustSlope.toFixed(2)} pts`}</b>.</p>
+            <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>What high-quality companies pay to borrow for 1 to 30 years, against the US government. The gap is the credit spread. Corporate curve slope (30-year minus 2-year): <b style={{ color: 'var(--text)' }}>{c.corpSlope === null ? '—' : `${c.corpSlope >= 0 ? '+' : ''}${c.corpSlope.toFixed(2)} pts`}</b>; Treasury: <b style={{ color: 'var(--text)' }}>{c.ustSlope === null ? '—' : `${c.ustSlope >= 0 ? '+' : ''}${c.ustSlope.toFixed(2)} pts`}</b>.</p>
             <CurveChart pts={c.curve} />
             <div className="scroll" style={{ marginTop: 10 }}>
               <table className="compact"><thead><tr><th>Maturity</th>{c.curve.map((p) => <th key={p.m}>{p.m}y</th>)}</tr></thead>

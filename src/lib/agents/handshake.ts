@@ -2,20 +2,25 @@
 // checked against the registry's call matrix and contract version, then logged (handshake_log table).
 import { z } from 'zod';
 
-export const AGENTS = ['orchestrator', 'markets', 'economy', 'liquidity', 'credit', 'world', 'coach', 'tutor', 'calm', 'guardrail', 'learner'] as const;
+export const AGENTS = ['orchestrator', 'markets', 'economy', 'liquidity', 'credit', 'world', 'corporate', 'funds', 'crossborder', 'commodities', 'coach', 'twin', 'tutor', 'calm', 'guardrail', 'learner'] as const;
 export type AgentId = (typeof AGENTS)[number];
 
 export const CONTRACT_VERSION = '1.0';
 
 /** Who may ask whom, for what. Anything not listed is refused. */
 export const CALL_MATRIX: Record<AgentId, Partial<Record<AgentId, string[]>>> = {
-  orchestrator: { markets: ['answer'], economy: ['answer'], liquidity: ['answer'], credit: ['answer'], world: ['answer'], coach: ['answer'], tutor: ['answer'], calm: ['assess'], guardrail: ['review'] },
-  coach: { calm: ['assess'], markets: ['facts'], economy: ['facts'], liquidity: ['facts'], credit: ['facts'], tutor: ['lesson'] },
+  orchestrator: { markets: ['answer'], economy: ['answer'], liquidity: ['answer'], credit: ['answer'], world: ['answer'], corporate: ['answer'], funds: ['answer'], crossborder: ['answer'], commodities: ['answer'], coach: ['answer'], twin: ['answer'], tutor: ['answer'], calm: ['assess'], guardrail: ['review'] },
+  coach: { calm: ['assess'], markets: ['facts'], economy: ['facts'], liquidity: ['facts'], credit: ['facts'], twin: ['scenario'], tutor: ['lesson'] },
   markets: { economy: ['facts'], liquidity: ['facts'], credit: ['facts'] },
   economy: { markets: ['facts'], liquidity: ['facts'], credit: ['facts'] },
   liquidity: { markets: ['facts'], economy: ['facts'], credit: ['facts'] },
   credit: { markets: ['facts'], economy: ['facts'] },
   world: { economy: ['facts'] },
+  corporate: { economy: ['facts'], credit: ['facts'], crossborder: ['facts'], commodities: ['facts'], twin: ['scenario'] },
+  funds: { markets: ['facts'], economy: ['facts'], liquidity: ['facts'], credit: ['facts'] },
+  crossborder: { economy: ['facts'], world: ['facts'] },
+  commodities: { markets: ['facts'], economy: ['facts'], world: ['facts'] },
+  twin: { economy: ['facts'], calm: ['assess'] },
   tutor: {},
   calm: {},
   guardrail: {},

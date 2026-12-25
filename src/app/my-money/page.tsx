@@ -9,6 +9,9 @@ import { AgentAsk } from '@/components/AgentAsk';
 import { GetStarted } from '@/components/GetStarted';
 import { Sparkline } from '@/components/Sparkline';
 import { ageOn } from '@/lib/sixs';
+import { TrainingCard } from '@/components/TrainingCard';
+import { visibleTo } from '@/lib/trainings';
+import { loadTrainings } from '@/lib/trainings-server';
 
 export default async function Dashboard() {
   const m = (await getMember())!;
@@ -28,6 +31,7 @@ export default async function Dashboard() {
   const invited = db ? (await db.from('profiles').select('id', { count: 'exact', head: true }).eq('referred_by', me.id)).count ?? 0 : 0;
   const kids = links?.length ? (await sb.from('profiles').select('full_name, dob, stage').in('id', links.map((l) => l.child_id))).data ?? [] : [];
 
+  const trainings = visibleTo((await loadTrainings()).list, me.adult).filter((t) => t.stage === me.stage);
   const goals = (plan?.goals as { goal: string; how: string; done: boolean }[] | null) ?? [];
   const s = stageOf(me.stage);
   const d = normalizeMoney(money?.data);
@@ -91,6 +95,15 @@ export default async function Dashboard() {
             ) : <p className="muted">Set your rules once and the engine places practice trades from the nightly signals and levels, with a stop and target on every trade.</p>}
           <span className="hub-go">{me.adult ? (acct ? 'See trades and signals →' : 'Start auto-trading on paper →') : 'Explore Learn →'}</span>
         </Link>
+      </section>
+
+      <section aria-labelledby="tr-h">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12, margin: '4px 0 10px' }}>
+          <h2 id="tr-h" style={{ fontSize: 20 }}>Your trainings</h2>
+          <Link href="/my-money/trainings">See all trainings for stage {s.n} →</Link>
+        </div>
+        {trainings.length ? <div className="uc-grid">{trainings.slice(0, 3).map((t) => <TrainingCard key={t.id} t={t} compact />)}</div>
+          : <p className="muted" style={{ margin: 0 }}>New trainings for your stage are on the way.</p>}
       </section>
 
       <div className="cols">

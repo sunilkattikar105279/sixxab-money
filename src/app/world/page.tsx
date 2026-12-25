@@ -18,7 +18,7 @@ export default async function World({ searchParams }: { searchParams: Promise<{ 
       <main className="wrap" id="main">
         <section className="bar"><span className="tag teal">Geo · World &amp; policy agent</span><span style={{ flex: '1 1 480px' }}>Every brief shows the facts, each side’s strongest case, and what it means for your money. We never take a side.</span></section>
         <nav aria-label="Topic" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {TOPICS.map((x) => <Link key={x} href={x === 'All' ? '/world' : `/world?t=${encodeURIComponent(x)}`} aria-current={x === topic ? 'true' : undefined} style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', padding: '0 16px', borderRadius: 20, border: '1px solid var(--line2)', background: x === topic ? 'var(--teal)' : 'var(--panel2)', color: x === topic ? '#0B1B33' : 'var(--muted)', fontWeight: 600, fontSize: 13 }}>{x}</Link>)}
+          {TOPICS.map((x) => <Link key={x} href={x === 'All' ? '/world' : `/world?t=${encodeURIComponent(x)}`} aria-current={x === topic ? 'true' : undefined} style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', padding: '0 16px', borderRadius: 20, border: '1px solid var(--line2)', background: x === topic ? 'var(--teal)' : 'var(--panel2)', color: x === topic ? '#FFFFFF' : 'var(--muted)', fontWeight: 600, fontSize: 13 }}>{x}</Link>)}
         </nav>
         {!list.length && <p className="muted" style={{ margin: 0 }}>No published briefs on {topic} yet. Showing the latest brief.</p>}
         <div className="cols">
@@ -38,7 +38,7 @@ export default async function World({ searchParams }: { searchParams: Promise<{ 
             <section className="card">
               <h2 style={{ marginBottom: 8 }}>Policy tracker</h2>
               {rest.length ? rest.map((b) => (
-                <div key={b.id} style={{ padding: '12px 0', borderTop: '1px solid var(--line)' }}><div className="tag gold">{b.tag}</div><div style={{ fontWeight: 600, color: '#fff' }}>{b.title}</div><div className="muted" style={{ fontSize: 12 }}>{b.money}</div></div>
+                <div key={b.id} style={{ padding: '12px 0', borderTop: '1px solid var(--line)' }}><div className="tag gold">{b.tag}</div><div style={{ fontWeight: 600, color: 'var(--text)' }}>{b.title}</div><div className="muted" style={{ fontSize: 12 }}>{b.money}</div></div>
               )) : <p className="muted" style={{ margin: 0 }}>New briefs appear here after editorial and guardrail review.</p>}
             </section>
             <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><h2>Read it from your country</h2><p className="muted" style={{ margin: 0 }}>Each brief has a US lens and an India lens: the same event, explained for your currency, taxes and markets. Ask the agent below for your country’s view.</p></section>

@@ -74,7 +74,7 @@ export default async function Liquidity() {
             ].map(([label, value, sub, means]) => (
               <article key={label} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <div className="tag dim">{label}</div>
-                <div style={{ font: '700 26px var(--head)', color: '#fff' }}>{value}</div>
+                <div style={{ font: '700 26px var(--head)', color: 'var(--text)' }}>{value}</div>
                 <div className="muted" style={{ fontSize: 13 }}>{sub}</div>
                 <p className="dim" style={{ margin: 0, fontSize: 12 }}>{means}</p>
               </article>

@@ -13,8 +13,8 @@ export function CurveChart({ pts }: { pts: CurvePoint[] }) {
   return (
     <figure style={{ margin: 0 }}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Corporate and Treasury yield curves: ${pts.map((p) => `${p.m}y corporate ${p.corp ?? '—'}%, Treasury ${p.ust ?? '—'}%`).join('; ')}`}>
-        {ticks.map((v) => <g key={v}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="#2a3c5a" strokeDasharray="3 4" /><text x={pl - 6} y={Y(v) + 4} textAnchor="end" fontSize={10} fill="#9fb0c8">{v.toFixed(1)}%</text></g>)}
-        {pts.map((p) => <text key={p.m} x={X(p.m)} y={H - 10} textAnchor="middle" fontSize={11} fill="#9fb0c8">{p.m}y</text>)}
+        {ticks.map((v) => <g key={v}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="#D5DEEB" strokeDasharray="3 4" /><text x={pl - 6} y={Y(v) + 4} textAnchor="end" fontSize={10} fill="#4B5563">{v.toFixed(1)}%</text></g>)}
+        {pts.map((p) => <text key={p.m} x={X(p.m)} y={H - 10} textAnchor="middle" fontSize={11} fill="#4B5563">{p.m}y</text>)}
         {pts.map((p) => p.corp !== null && p.ust !== null ? <line key={`s${p.m}`} x1={X(p.m)} x2={X(p.m)} y1={Y(p.corp)} y2={Y(p.ust)} stroke="var(--gold)" strokeOpacity={0.35} strokeWidth={6} /> : null)}
         <path d={line('corpYearAgo')} fill="none" stroke="var(--gold)" strokeWidth={1.4} strokeDasharray="5 4" opacity={0.6} />
         <path d={line('ust')} fill="none" stroke="var(--teal)" strokeWidth={2.2} />
@@ -41,7 +41,7 @@ export function Ladder({ rows }: { rows: { label: string; value: number | null; 
         const d = r.value !== null && r.prev !== null ? r.value - r.prev : null;
         return (
           <div key={r.label} style={{ display: 'grid', gridTemplateColumns: '110px 1fr 120px', gap: 10, alignItems: 'center', fontSize: 14 }}>
-            <span style={{ color: '#fff', fontWeight: 600 }}>{r.label}</span>
+            <span style={{ color: 'var(--text)', fontWeight: 600 }}>{r.label}</span>
             <div style={{ position: 'relative', height: 14, background: 'rgba(255,255,255,.06)', borderRadius: 7 }}>
               {r.prev !== null && <div style={{ position: 'absolute', top: -3, bottom: -3, left: `${(r.prev / max) * 100}%`, width: 2, background: 'var(--dim)' }} title="3 months ago" />}
               {r.value !== null && <div style={{ width: `${(r.value / max) * 100}%`, height: '100%', borderRadius: 7, background: 'linear-gradient(90deg,var(--teal),var(--gold))' }} />}

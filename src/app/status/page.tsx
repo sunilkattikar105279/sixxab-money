@@ -16,7 +16,7 @@ export default async function Status() {
             <thead><tr><th>Service</th><th>Status</th><th>Detail</th><th>Setting needed</th></tr></thead>
             <tbody>{list.map((c) => (
               <tr key={c.name}>
-                <td style={{ fontWeight: 600, color: '#fff' }}>{c.name}</td>
+                <td style={{ fontWeight: 600, color: 'var(--text)' }}>{c.name}</td>
                 <td><span className={`chip ${c.ok === true ? 'up' : c.ok === false ? 'down' : 'flat'}`}>{c.ok === true ? 'OK' : c.ok === false ? 'FAILING' : 'NOT SET'}</span></td>
                 <td className="muted">{c.detail}</td>
                 <td className="mono dim" style={{ fontSize: 12 }}>{c.needed}</td>

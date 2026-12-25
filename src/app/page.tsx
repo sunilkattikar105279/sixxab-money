@@ -68,6 +68,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
     <>
       <Header active="Home" market={market} />
       <main className="wrap" id="main">
+        <section className="mhero" aria-label="SIXXAB Money">
+          <h1>Your free money coach.<span>From first budget to lasting wealth.</span></h1>
+          <p className="mhero-tag">Six stages. One money system.</p>
+          <ul className="mhero-tiles" aria-label="What you get">
+            <li><b>Daily money brief</b><span>Plain English, US and India</span></li>
+            <li><b>90-day plan</b><span>Built around your goal</span></li>
+            <li><b>Six money stages</b><span>See where you stand</span></li>
+            <li><b>Money agents</b><span>Ask anything, with sources</span></li>
+          </ul>
+          <div className="mhero-cta">
+            <Link href="/join" className="btn btn-gold">Join free</Link>
+            <Link href="/platform" className="btn btn-line">How it works</Link>
+          </div>
+          <p className="mhero-proof">Free to join · 100 founding spots · Education only, not investment advice</p>
+        </section>
         <TopPromos />
         <section className="split" aria-label="Daily brief and agent brief">
           <BriefMini brief={today} thumb={thumb} />

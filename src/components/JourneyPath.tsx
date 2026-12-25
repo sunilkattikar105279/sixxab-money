@@ -36,7 +36,7 @@ export function JourneyPath({ progress, country = 'US' }: { progress?: JourneyPr
       <div className="journey-map" role="img" aria-label="Path climbing through six stages from Startup to SIXXAB">
         <svg viewBox="0 0 1200 250" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <defs>
-            <linearGradient id="jp-path" x1="0" x2="1"><stop offset="0" stopColor="#2EE59D" /><stop offset="1" stopColor="#D4A84B" /></linearGradient>
+            <linearGradient id="jp-path" x1="0" x2="1"><stop offset="0" stopColor="#047857" /><stop offset="1" stopColor="#A16207" /></linearGradient>
           </defs>
           {/* mountain silhouette */}
           <path d="M0 250 L200 170 L360 200 L560 110 L720 140 L940 40 L1200 100 L1200 250 Z" fill="rgba(212,168,75,.06)" />
@@ -47,16 +47,16 @@ export function JourneyPath({ progress, country = 'US' }: { progress?: JourneyPr
             return (
               <g key={s.key} transform={`translate(${X(i)} ${Y(i)})`}>
                 {now && <circle r="34" fill="rgba(212,168,75,.18)"><animate attributeName="r" values="28;38;28" dur="2.4s" repeatCount="indefinite" /></circle>}
-                <circle r="24" fill={done ? '#2EE59D' : now ? '#D4A84B' : '#0F2342'} stroke={done ? '#2EE59D' : '#D4A84B'} strokeWidth="2.5" />
-                <text y="6" textAnchor="middle" fontSize="18" fontWeight="800" fill={done || now ? '#08131F' : '#D4A84B'}>{done ? '✓' : s.n}</text>
+                <circle r="24" fill={done ? '#047857' : now ? '#A16207' : '#FFFFFF'} stroke={done ? '#047857' : '#A16207'} strokeWidth="2.5" />
+                <text y="6" textAnchor="middle" fontSize="18" fontWeight="800" fill={done || now ? '#FFFFFF' : '#A16207'}>{done ? '✓' : s.n}</text>
                 {/* gate flags */}
-                <g transform="translate(30 -30)"><path d="M0 0v26M0 0h16l-4 5 4 5H0" stroke="#2EE59D" strokeWidth="2" fill="rgba(46,229,157,.25)" /></g>
-                <text y="46" textAnchor="middle" fontSize="16" fontWeight="700" fill="#F4F7FB">{s.n}. {s.name}</text>
+                <g transform="translate(30 -30)"><path d="M0 0v26M0 0h16l-4 5 4 5H0" stroke="#047857" strokeWidth="2" fill="rgba(46,229,157,.25)" /></g>
+                <text y="46" textAnchor="middle" fontSize="16" fontWeight="700" fill="#0B1F44">{s.n}. {s.name}</text>
                 <text y="64" textAnchor="middle" fontSize="12" fill="#9FB0C4">{STAGE_COACH[s.n].age}</text>
               </g>
             );
           })}
-          <text x={X(0)} y={Y(0) - 36} textAnchor="middle" fontSize="12" fill="#2EE59D">Start here</text>
+          <text x={X(0)} y={Y(0) - 36} textAnchor="middle" fontSize="12" fill="#047857">Start here</text>
         </svg>
       </div>
 

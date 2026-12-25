@@ -3,10 +3,12 @@ import { Header, Footer } from '@/components/Header';
 import { adminClient } from '@/lib/supabase/admin';
 import { memberClient } from '@/lib/supabase/server';
 import { GOALS, FOUNDING_SPOTS } from '@/lib/growth';
+import { profilesToCreate } from '@/lib/share';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Growth', robots: { index: false } };
 
+interface J { email: string; kind: string; name: string | null; company: string | null; plan: string | null; note: string | null; country: string | null; utm_source: string | null; status: string; created_at: string }
 interface P { id: string; country: string; goal: string | null; status: string; created_at: string; founding_number: number | null; referred_by: string | null; email_updates: boolean | null }
 
 export default async function Growth() {
@@ -20,11 +22,18 @@ export default async function Growth() {
   }
 
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [{ data: profiles }, { data: asked }, { data: moods }] = await Promise.all([
+  const [{ data: profiles }, { data: asked }, { data: moods }, { data: joinRows, error: joinErr }] = await Promise.all([
     db.from('profiles').select('id, country, goal, status, created_at, founding_number, referred_by, email_updates').order('created_at', { ascending: true }),
     db.from('agent_ledger').select('member_id').not('member_id', 'is', null).gte('created_at', since),
     db.from('mood_checkins').select('member_id').gte('created_at', since),
+    db.from('join_requests').select('email, kind, name, company, plan, note, country, utm_source, status, created_at').order('created_at', { ascending: false }).limit(500),
   ]);
+  const js = (joinRows ?? []) as J[];
+  const retail = js.filter((j) => j.kind === 'retail');
+  const waiting = retail.filter((j) => j.status !== 'joined' && j.status !== 'closed');
+  const b2b = js.filter((j) => j.kind === 'b2b');
+  const byChannel = Object.entries(retail.reduce<Record<string, number>>((m, j) => { const k = j.utm_source ?? 'direct'; m[k] = (m[k] ?? 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+  const toCreate = profilesToCreate();
   const ps = (profiles ?? []) as P[];
   const engaged = new Set([...(asked ?? []).map((r) => r.member_id), ...(moods ?? []).map((r) => r.member_id)]);
   const members = ps.filter((p) => p.status !== 'closed');
@@ -86,7 +95,31 @@ export default async function Growth() {
             </section>
           </aside>
         </div>
-        <Footer note="Totals only · no personal details shown" />
+        <section className="card lp-section" aria-labelledby="jr-h">
+          <h2 id="jr-h">Free-join requests</h2>
+          {joinErr ? <p className="note">The join_requests table isn’t there yet. Run migration 0013 in the Supabase SQL editor to start saving every free-join request.</p> : (
+            <>
+              <div className="grid">
+                <Stat label="Spots requested" value={retail.length} />
+                <Stat label="Not joined yet" value={waiting.length} note="Saved a spot but haven’t finished sign-in" />
+                <Stat label="Business enquiries" value={b2b.length} />
+              </div>
+              {byChannel.length > 0 && <p style={{ margin: 0 }}>By channel: {byChannel.map(([k, n]) => `${k} ${n}`).join(' · ')}</p>}
+              {waiting.length > 0 && (
+                <details><summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 28 }}>People to invite again ({waiting.length})</summary>
+                  <div className="scroll"><table className="compact"><thead><tr><th>Email</th><th>Country</th><th>Channel</th><th>Asked</th></tr></thead>
+                    <tbody>{waiting.slice(0, 200).map((j) => <tr key={j.email}><td className="mono">{j.email}</td><td>{j.country ?? '—'}</td><td>{j.utm_source ?? 'direct'}</td><td className="dim">{j.created_at.slice(0, 10)}</td></tr>)}</tbody></table></div>
+                </details>
+              )}
+              {b2b.length > 0 && (
+                <div className="scroll"><h3 style={{ fontSize: 16, margin: '6px 0' }}>Business enquiries</h3><table className="compact"><thead><tr><th>Company</th><th>Name</th><th>Email</th><th>Plan</th><th>Note</th><th>Date</th></tr></thead>
+                  <tbody>{b2b.map((j) => <tr key={j.email}><td>{j.company ?? '—'}</td><td>{j.name ?? '—'}</td><td className="mono">{j.email}</td><td>{j.plan ?? '—'}</td><td style={{ maxWidth: 320 }}>{j.note ?? ''}</td><td className="dim">{j.created_at.slice(0, 10)}</td></tr>)}</tbody></table></div>
+              )}
+            </>
+          )}
+          {toCreate.length > 0 && <p className="dim" style={{ margin: 0 }}>Social profiles still to create: {toCreate.map((p) => `${p.label} (NEXT_PUBLIC_${p.key.toUpperCase()}_URL)`).join(', ')}. Add each link in Vercel under that name and it shows on the site after the next deploy.</p>}
+        </section>
+        <Footer note="Member totals only · join requests and business enquiries listed for follow-up" />
       </main>
     </>
   );

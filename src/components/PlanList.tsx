@@ -39,8 +39,8 @@ export function PlanList({ initial, canSave }: { initial: Goal[]; canSave: boole
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {goals.map((g, i) => (
           <li key={g.goal} className="inset" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <button type="button" onClick={() => toggle(i)} aria-pressed={g.done} aria-label={`Mark "${g.goal}" ${g.done ? 'not done' : 'done'}`} style={{ flex: 'none', width: 44, height: 44, borderRadius: 10, border: `2px solid ${g.done ? 'var(--teal)' : 'var(--line2)'}`, background: g.done ? 'var(--teal)' : 'transparent', color: '#0B1B33', font: '800 18px Inter', cursor: 'pointer' }}>{g.done ? '✓' : ''}</button>
-            <div style={{ flex: 1 }}><div style={{ fontWeight: 600, color: '#fff', textDecoration: g.done ? 'line-through' : 'none' }}>{g.goal}</div><div className="muted" style={{ fontSize: 13 }}>{g.how}</div></div>
+            <button type="button" onClick={() => toggle(i)} aria-pressed={g.done} aria-label={`Mark "${g.goal}" ${g.done ? 'not done' : 'done'}`} style={{ flex: 'none', width: 44, height: 44, borderRadius: 10, border: `2px solid ${g.done ? 'var(--teal)' : 'var(--line2)'}`, background: g.done ? 'var(--teal)' : 'transparent', color: '#FFFFFF', font: '800 18px Inter', cursor: 'pointer' }}>{g.done ? '✓' : ''}</button>
+            <div style={{ flex: 1 }}><div style={{ fontWeight: 600, color: 'var(--text)', textDecoration: g.done ? 'line-through' : 'none' }}>{g.goal}</div><div className="muted" style={{ fontSize: 13 }}>{g.how}</div></div>
             {canSave && <button type="button" onClick={() => remove(i)} aria-label={`Remove "${g.goal}"`} style={{ background: 'none', border: 0, color: 'var(--dim)', cursor: 'pointer', minWidth: 32, minHeight: 32 }}>×</button>}
           </li>
         ))}
