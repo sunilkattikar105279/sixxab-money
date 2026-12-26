@@ -3,54 +3,54 @@ import { suggestions } from '@/lib/search';
 import { memberClient } from '@/lib/supabase/server';
 import { SxLogo } from '@/components/SxLogo';
 import { SocialLinks } from '@/components/SocialLinks';
-
-// [page key used by `active`, link, agent name, what it does]; agent names come from the team registry
-const PUBLIC_TABS = [
-  ['Home', '/', 'Home', ''], ['Platform', '/platform', 'Platform', 'AI for money'], ['Screener', '/screener', 'Quant', 'Screener'], ['Sectors', '/sectors', 'Delta', 'Sectors'], ['Levels', '/levels', 'Pivot', 'Levels'], ['Sentiment', '/sentiment', 'Pulse', 'Sentiment'],
-  ['Economy', '/economy', 'Macro', 'Economy'], ['Liquidity', '/liquidity', 'Tide', 'Liquidity & M2'], ['Portfolios', '/portfolios', 'Portfolios', ''], ['Credit', '/credit', 'Spread', 'Credit & profits'], ['World & Policy', '/world', 'Geo', 'World & policy'], ['History', '/history', 'Epoch', 'Money history'], ['Maps', '/maps', 'Maps', ''], ['Practice', '/practice', 'Practice', ''], ['Journey', '/journey', 'Journey', ''], ['Learn', '/learn', 'Basis', 'Learn'], ['Agents', '/agents', 'Agents', ''], ['Pricing', '/pricing', 'Plans', ''],
-] as const;
+import { MENU, tabOf } from '@/lib/nav';
 
 export async function Header({ active, market }: { active: string; market?: 'US' | 'IN' | 'GLOBAL' }) {
   const sb = await memberClient();
   const user = sb ? (await sb.auth.getUser()).data.user : null;
+  const tab = tabOf(active);
   return (
     <header className="top">
       <div className="wrap row">
         <Link href="/" className="logo sx-logo" aria-label="SIXXAB Money home">
           <SxLogo unit="MONEY" />
         </Link>
-        <form action="/ask" style={{ flex: '1 1 320px' }}>
+        {active !== 'Home' && <form action="/ask" className="top-search">
           <label className="sr" htmlFor="q">Search a ticker, company, country or policy, or ask a question</label>
           <input id="q" name="q" type="search" list="search-suggest" autoComplete="off" enterKeyHint="search" placeholder="Search NVDA, Reliance, tariffs, Fed… or ask Mentor a question" />
           <datalist id="search-suggest">{suggestions().map((x) => <option key={x} value={x} />)}</datalist>
-        </form>
+        </form>}
         {market && (
           <nav className="seg" aria-label="Market">
             {(['US', 'IN', 'GLOBAL'] as const).map((m) => (
-              <Link key={m} href={`/?m=${m}`} aria-current={m === market ? 'true' : undefined}>{m === 'IN' ? 'India' : m === 'GLOBAL' ? 'Global' : 'US'}</Link>
+              <Link key={m} href={`/markets?m=${m}`} aria-current={m === market ? 'true' : undefined}>{m === 'IN' ? 'India' : m === 'GLOBAL' ? 'Global' : 'US'}</Link>
             ))}
           </nav>
         )}
         {user ? (
-          <form action="/auth/signout" method="post" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <form action="/auth/signout" method="post" className="top-acts">
             <Link href="/my-money" className="btn btn-gold">My Money</Link>
             <button className="btn" type="submit" style={{ background: 'transparent', color: 'var(--muted)', border: '1px solid var(--line2)' }}>Sign out</button>
           </form>
         ) : (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div className="top-acts">
             <Link href="/login" className="btn btn-line">Sign in</Link>
             <Link href="/join" className="btn btn-gold">Join free</Link>
           </div>
         )}
       </div>
       <nav className="wrap nav" aria-label="Main">
-        {PUBLIC_TABS.map(([key, href, name, role]) => (
-          <Link key={href} href={href} aria-current={key === active ? 'page' : undefined} aria-label={role ? `${name}: ${role}` : undefined} title={role || undefined}>
-            {name}{role && <span className="nav-role">{role}</span>}
-          </Link>
-        ))}
+        {MENU.map((t) => <Link key={t.key} href={t.href} aria-current={t === tab ? 'page' : undefined}>{t.label}</Link>)}
         {user && <Link href="/my-money" aria-current={active === 'My Money' ? 'page' : undefined} className="nav-member">My Money</Link>}
       </nav>
+      {tab && tab.pages.length > 0 && (
+        <nav className="wrap subnav" aria-label={tab.label}>
+          {tab.pages.filter((p) => !p.more || p.key === active).map((p) => <Link key={p.key} href={p.href} aria-current={p.key === active ? 'page' : undefined}>{p.label}</Link>)}
+          {tab.pages.some((p) => p.more) && (
+            <details className="subnav-more"><summary>More</summary><div>{tab.pages.filter((p) => p.more).map((p) => <Link key={p.key} href={p.href}>{p.label}</Link>)}</div></details>
+          )}
+        </nav>
+      )}
     </header>
   );
 }

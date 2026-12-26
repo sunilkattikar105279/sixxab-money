@@ -1,18 +1,13 @@
 import Link from 'next/link';
 import { getSentiment } from '@/lib/data/regime';
 import { Dial, MOOD_COL } from '@/components/SentimentGauge';
-import { getMember } from '@/lib/member';
-import { stageOf } from '@/lib/sixs';
-import { foundingStats } from '@/lib/growth-server';
-import { FOUNDING_SPOTS } from '@/lib/growth';
 import { getRotation } from '@/lib/data/rotation';
 import { PROMOS, type Video, type Promo } from '@/lib/media';
-import { JoinButton } from './JoinButton';
 
-function Card({ tag, title, points, children, actions, video, gold }: { tag: string; title: string; points: string[]; children?: React.ReactNode; actions: React.ReactNode; video?: Promo; gold?: boolean }) {
+function Card({ tag, title, points, children, actions, video }: { tag: string; title: string; points: string[]; children?: React.ReactNode; actions: React.ReactNode; video?: Promo }) {
   return (
-    <article className={`card promo-card${gold ? ' promo-gold' : ''}`}>
-      <div className={`tag ${gold ? 'gold' : 'teal'} promo-tag`}>{tag}</div>
+    <article className="card promo-card">
+      <div className="tag teal promo-tag">{tag}</div>
       <h2 className="promo-title">{title}</h2>
       <ul className="hero-points" style={{ fontSize: 14 }}>{points.map((p) => <li key={p}>{p}</li>)}</ul>
       <div className="promo-body">
@@ -24,30 +19,15 @@ function Card({ tag, title, points, children, actions, video, gold }: { tag: str
   );
 }
 
-/** The three headline promos: personal money coach, Quant screener, Delta money-move manager. */
-export async function TopPromos() {
-  const [m, stats, rot, mood] = await Promise.all([getMember(), foundingStats(), getRotation('US'), getSentiment()]);
+/** What the market agents do: Quant screener, Delta sector moves, Pulse sentiment. */
+export async function MarketPromos() {
+  const [rot, mood] = await Promise.all([getRotation('US'), getSentiment()]);
   const promo = (id: Promo['id']) => PROMOS.find((p) => p.id === id);
-  const member = m?.member ?? null;
-  const left = stats?.left ?? FOUNDING_SPOTS;
   const leaders = (rot?.sectors ?? []).filter((s) => s.quadrant === 'leading').slice(0, 2);
   const improving = (rot?.sectors ?? []).filter((s) => s.quadrant === 'improving').slice(0, 1);
 
   return (
-    <section className="promo-grid promo-top" aria-label="SIXXAB Money agents">
-      {member ? (
-        <Card gold tag="Mentor · Money coach" title={`Welcome back${member.name ? `, ${member.name.split(' ')[0]}` : ''}`}
-          points={[`Stage ${member.stage} · ${stageOf(member.stage).name}: ${stageOf(member.stage).focus}`, 'This week’s lesson and your next money move', 'Ask your coach anything, with sources']}
-          actions={<><Link href="/my-money/journey" className="btn btn-gold">Continue my journey</Link><Link href="/ask" className="btn btn-line">Ask Mentor</Link></>} video={promo('coach')}>
-        <div className="mini-rows">{['Startup', 'Struggle', 'Scale', 'Success', 'Significance', 'SIXXAB'].map((n, i) => <div key={n}><span>{i + 1} · {n}</span><span className="mono dim" style={{ fontSize: 11 }}>{member && member.stage === i + 1 ? 'You are here' : ''}</span></div>)}</div>
-      </Card>
-      ) : (
-        <Card gold tag="Mentor · Money coach" title="Your personal money coach"
-          points={['A 90-day plan built around your goal', 'A 6-stage journey from age 11 to legacy', left > 0 ? `${left} of ${FOUNDING_SPOTS} free founding spots left` : 'Private: no ads, data never sold']}
-          actions={<><JoinButton label={left > 0 ? 'Claim my free spot' : 'Join free'} /><Link href="/ask?q=How%20do%20I%20start%20an%20emergency%20fund%3F" className="btn btn-line">Try Mentor</Link></>} video={promo('coach')}>
-        <div className="mini-rows">{['Startup', 'Struggle', 'Scale', 'Success', 'Significance', 'SIXXAB'].map((n, i) => <div key={n}><span>{i + 1} · {n}</span><span className="mono dim" style={{ fontSize: 11 }}>{i === 0 ? 'Start here' : ''}</span></div>)}</div>
-      </Card>
-      )}
+    <section className="promo-grid promo-top" aria-label="Market agents">
       <Card tag="Quant · Screener" title="Stocks worth a closer look"
         points={['Scores US and India stocks every night', 'Plain-English reasons, with sources', 'Earnings and insider-trade alerts']}
         actions={<Link href="/screener" className="btn">Open the screener</Link>} video={promo('quant')}>

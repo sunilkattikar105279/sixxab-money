@@ -17,7 +17,7 @@ const GROUPS: { title: string; keys: string[] }[] = [
 export default function Agents() {
   return (
     <>
-      <Header active="" />
+      <Header active="Agents" />
       <main className="wrap" id="main">
         <section className="card">
           <div className="tag teal">The SIXXAB Money agent team</div>

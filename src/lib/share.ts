@@ -26,9 +26,9 @@ export const SHARE_PAGES: Record<SharePage, SharePageInfo> = {
     text: 'SIXXAB Money plans: free for people, with team, CFO and fund desks for companies.',
   },
   home: {
-    path: '/', label: 'Market dashboard',
+    path: '/', label: 'Home page',
     title: 'SIXXAB Money: your money coach for the US and India',
-    text: 'Plain-English market briefs and a free AI money coach for the US and India.',
+    text: 'Free money tools and a money coach for the US and India: plan your next pay, check a loan, spot a scam.',
   },
 };
 
