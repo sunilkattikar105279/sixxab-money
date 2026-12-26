@@ -341,7 +341,7 @@ input[type='range'] { accent-color: var(--teal); min-height: 28px; padding: 0; b
 .home { font-size: 16px; padding-bottom: 40px; } .home h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.01em; } .home p { margin: 0; }
 .home-hero { background: var(--teal); color: #fff; }
 .home-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 44px; align-items: center; padding-top: 48px; padding-bottom: 56px; }
-.home-copy { display: grid; gap: 20px; } .home-copy h1 { color: #fff; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.04; letter-spacing: -.02em; } .home-copy h1 span { color: #FFD54A; }
+.home-copy { display: grid; gap: 20px; } .home-copy h1 { color: #fff; font-size: clamp(34px, 4.2vw, 58px); line-height: 1.04; letter-spacing: -.02em; } .home-copy h1 span { color: #FFD54A; }
 .home-copy > p { font-size: 19px; max-width: 30em; } .home-copy .home-small { font-size: 14px; }
 .home-cta { display: flex; flex-wrap: wrap; gap: 10px; } .home-cta .btn { min-height: 50px; padding: 0 24px; font-size: 16px; } .btn-clear { border: 1.5px solid #fff; color: #fff; } .btn-clear:hover { background: #fff; color: var(--teal); }
 .plan-hero { background: var(--panel); color: var(--text); border-radius: 24px; padding: 24px; gap: 14px; } .plan-hero h2 { font-size: 26px; } .plan-hero .tool-fields { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .plan-hero .tool-field { font-size: 14px; } .plan-hero .tool-field input { background: var(--bg); }
@@ -361,3 +361,4 @@ input[type='range'] { accent-color: var(--teal); min-height: 28px; padding: 0; b
 .top .row { padding: 14px 24px; } .top-acts { display: flex; gap: 8px; align-items: center; margin-left: auto; } .top-search { flex: 1 1 320px; }
 .home .plan-say { margin-top: 12px; } .home .plan-left { margin-bottom: 12px; } .home-copy h1 span { display: block; }
 @media (max-width: 640px) { .top .row { gap: 12px; padding: 12px 16px; } .top .btn { padding: 0 13px; } .top-search { order: 3; flex-basis: 100%; } .sx-wm b { font-size: 18px; } .nav { flex-wrap: nowrap; padding: 0 12px; } }
+.home-copy h1 { text-wrap: balance; }

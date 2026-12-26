@@ -39,7 +39,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
         <section className="home-hero">
           <div className="wrap home-hero-in">
             <div className="home-copy">
-              <h1>Spend smarter. Save more. <span>One free money coach.</span></h1>
+              <h1>Spend smarter.<br /> Save more. <span>One free money coach.</span></h1>
               {member ? (
                 <><p>Welcome back{member.name ? `, ${member.name.split(' ')[0]}` : ''}. You are at stage {member.stage}, {stageOf(member.stage).name}.</p>
                   <div className="home-cta"><Link href="/my-money/journey" className="btn btn-gold">Continue my journey</Link><Link href="/ask" className="btn btn-clear">Ask the coach</Link></div></>
