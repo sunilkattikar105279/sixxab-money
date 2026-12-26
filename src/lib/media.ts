@@ -38,6 +38,33 @@ export const PROMOS: Promo[] = [
   { id: 'delta', url: `${VM}cgt-20261118210153-9airt/b287721e-fdc3-4a01-9871-bed223abf654.mp4`, poster: `${VM}cgt-20261118210153-9airt/c9a979b4-04e7-4749-88a5-03276e8d66c5.first.jpg`, title: 'Delta money-move manager in 15 seconds' },
 ];
 
+// The daily brief agent adds every posted brief to this list, so the site shows a new one without anyone copying it over.
+const BRIEFS_URL = 'https://raw.githubusercontent.com/sunilkattikar105279/sixxab-ai/reel-media/briefs.json';
+export interface PostedBrief extends Video { thumb: string | null }
+
+/** Keeps only complete entries that point to an Instagram reel; anything else in the list is skipped. */
+export function readBriefs(list: unknown): PostedBrief[] {
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((e): PostedBrief[] => {
+    if (!e || typeof e.id !== 'string' || typeof e.title !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.date) || !/^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/?$/.test(e.url)) return [];
+    const thumb = typeof e.thumb === 'string' && /^https:\/\/[^\s'"()]+$/.test(e.thumb) ? e.thumb : null;
+    return [{ id: e.id, url: e.url, title: e.title, date: e.date, topics: ['daily-brief', 'markets'], account: e.account === 'sunil.kattikar' ? 'sunil.kattikar' : 'sixxab_money', thumb }];
+  });
+}
+
+async function postedBriefs(): Promise<PostedBrief[]> {
+  try {
+    const res = await fetch(BRIEFS_URL, { next: { revalidate: 600 }, signal: AbortSignal.timeout(4000) });
+    return res.ok ? readBriefs(await res.json()) : [];
+  } catch { return []; }
+}
+
+/** Adds briefs the list does not have yet. Newest first within a day, and one entry per reel. */
+export function withBriefs(list: Video[], briefs: Video[]): Video[] {
+  const ids = new Set(list.map((v) => v.id)), urls = new Set(list.map((v) => v.url));
+  return [...briefs.filter((b) => !ids.has(b.id) && !urls.has(b.url)).map(({ id, url, title, date, topics, stages, account }) => ({ id, url, title, date, topics, stages, account })), ...list];
+}
+
 export async function videos(filter: { topic?: VideoTopic; stage?: number; limit?: number } = {}): Promise<Video[]> {
   let list = LIBRARY;
   const db = adminClient();
@@ -48,7 +75,7 @@ export async function videos(filter: { topic?: VideoTopic; stage?: number; limit
       list = [...(data as Video[]), ...LIBRARY.filter((v) => !ids.has(v.id))];
     }
   }
-  return list
+  return withBriefs(list, await postedBriefs())
     .filter((v) => (!filter.topic || v.topics.includes(filter.topic)) && (!filter.stage || (v.stages ?? []).includes(filter.stage)))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, filter.limit ?? 50);
@@ -57,7 +84,7 @@ export async function videos(filter: { topic?: VideoTopic; stage?: number; limit
 /** Word-overlap search used by the agents' find_videos tool. */
 export async function searchVideos(query: string, limit = 2): Promise<Video[]> {
   const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
-  const all = await videos();
+  const all = await videos({ limit: 1000 }); // the whole library: daily briefs must not crowd out older lessons
   return all
     .map((v) => ({ v, s: words.filter((w) => (v.title + ' ' + v.topics.join(' ')).toLowerCase().includes(w)).length }))
     .filter((x) => x.s > 0)
@@ -68,10 +95,5 @@ export async function searchVideos(query: string, limit = 2): Promise<Video[]> {
 
 /** Cover image (the host clone frame) for a daily brief, read from the brief manifest the brief agent keeps. */
 export async function briefThumb(id: string): Promise<string | null> {
-  try {
-    const res = await fetch('https://raw.githubusercontent.com/sunilkattikar105279/sixxab-ai/reel-media/briefs.json', { next: { revalidate: 600 } });
-    if (!res.ok) return null;
-    const list = (await res.json()) as { id: string; thumb?: string }[];
-    return list.find((e) => e.id === id)?.thumb ?? null;
-  } catch { return null; }
+  return (await postedBriefs()).find((b) => b.id === id)?.thumb ?? null;
 }
