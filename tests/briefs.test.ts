@@ -17,4 +17,10 @@ describe('posted briefs', () => {
     const list = withBriefs([old], readBriefs([entry, { ...entry, id: 'other-id', url: reel('OLD') }, { ...entry, id: 'brief-1216', url: reel('BBB') }]));
     expect(list.map((v) => v.id).join()).toBe('brief-1225g,brief-1216');
   });
+  it('recognises a brief the site has under another tag', () => {
+    const tagged = { id: 'brief-1225g', url: reel('AAA'), title: 'Global Brief', date: '2026-12-25', topics: ['global-brief', 'markets'], account: 'sixxab_money' } as unknown as Video;
+    const list = withBriefs([tagged], readBriefs([entry]));
+    expect(list.length).toBe(1);
+    expect(list[0]!.topics.includes('daily-brief')).toBe(true);
+  });
 });
