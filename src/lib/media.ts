@@ -59,10 +59,16 @@ async function postedBriefs(): Promise<PostedBrief[]> {
   } catch { return []; }
 }
 
-/** Adds briefs the list does not have yet. Newest first within a day, and one entry per reel. */
+/**
+ * Adds briefs the list does not have yet, one entry per reel. A brief the list already has may carry another tag
+ * (the global briefs came in as "global-brief"), so it gets the daily-brief topic too.
+ */
 export function withBriefs(list: Video[], briefs: Video[]): Video[] {
   const ids = new Set(list.map((v) => v.id)), urls = new Set(list.map((v) => v.url));
-  return [...briefs.filter((b) => !ids.has(b.id) && !urls.has(b.url)).map(({ id, url, title, date, topics, stages, account }) => ({ id, url, title, date, topics, stages, account })), ...list];
+  const briefIds = new Set(briefs.map((b) => b.id)), briefUrls = new Set(briefs.map((b) => b.url));
+  const added = briefs.filter((b) => !ids.has(b.id) && !urls.has(b.url)).map(({ id, url, title, date, topics, stages, account }) => ({ id, url, title, date, topics, stages, account }));
+  const kept = list.map((v) => ((briefIds.has(v.id) || briefUrls.has(v.url)) && !v.topics.includes('daily-brief') ? { ...v, topics: [...v.topics, 'daily-brief' as const] } : v));
+  return [...added, ...kept];
 }
 
 export async function videos(filter: { topic?: VideoTopic; stage?: number; limit?: number } = {}): Promise<Video[]> {
