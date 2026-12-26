@@ -33,7 +33,7 @@ export default function Onboarding() {
     });
     try { const q = localStorage.getItem('sixxab_quiz'); if (q) { setQuiz(JSON.parse(q)); setQuizLoaded(1); } } catch { /* ignore */ }
     // Guess the country from the browser time zone; the member can change it.
-    try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Kolkata') setCountry('IN'); } catch { /* ignore */ }
+    try { if (/^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) setCountry('IN'); } catch { /* ignore */ }
   }, [router]);
 
   async function submit(e: React.FormEvent) {
