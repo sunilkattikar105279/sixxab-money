@@ -23,7 +23,7 @@ export function JoinForm({ cta = 'Claim my free spot' }: { cta?: string }) {
     if (ref && /^[a-z0-9]{4,16}$/i.test(ref)) try { localStorage.setItem('sixxab_ref', ref.toLowerCase()); } catch { /* storage off */ }
     const n = q.get('next');
     if (n && n.startsWith('/') && !n.startsWith('//')) setNext(n);
-    if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Kolkata') setCountry('IN');
+    if (/^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) setCountry('IN');
   }, []);
 
   const redirect = () => `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`;

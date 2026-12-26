@@ -15,7 +15,7 @@ export default async function Ask({ searchParams }: { searchParams: Promise<{ q?
   const hits = query ? search(query) : [];
   return (
     <>
-      <Header active="" />
+      <Header active="Ask" />
       <main className="wrap" id="main">
         {hits.length > 0 && (
           <section className="card" aria-label="Search results">
