@@ -84,7 +84,7 @@ export async function videos(filter: { topic?: VideoTopic; stage?: number; limit
 /** Word-overlap search used by the agents' find_videos tool. */
 export async function searchVideos(query: string, limit = 2): Promise<Video[]> {
   const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
-  const all = await videos();
+  const all = await videos({ limit: 1000 }); // the whole library: daily briefs must not crowd out older lessons
   return all
     .map((v) => ({ v, s: words.filter((w) => (v.title + ' ' + v.topics.join(' ')).toLowerCase().includes(w)).length }))
     .filter((x) => x.s > 0)
