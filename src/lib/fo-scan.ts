@@ -11,6 +11,7 @@ import { ema } from './ta/indicators';
 import { getBars } from './providers';
 import { yahooBars } from './providers/yahoo';
 import { optionChain, optionContracts, fnoBanList } from './providers/upstox-options';
+import { niftyExpiries, estimatedChain } from './estimated-options';
 import { dirOf, gate1, fourHour, gate2, gate3, gate4, scoreOf, vetoesOf, pickExpiry, pickStrike, premiumPlan, chainFactor, volFactor, globalFactor, breadthFactor, rankByValue, marketFactor, type ChainRow, type Factors, type Side } from './fo-agents';
 import { checkSignal, dayIST, DEFAULT_ACCOUNTS, LOT, type FoOrder, type FoSignal } from './fo';
 
@@ -29,7 +30,7 @@ export interface ScanDeps {
   bars: (symbol: string, tf: '5m' | '1h' | '1d', days: number) => Promise<Bar[]>;
   usFutures: (now: Date) => Promise<Bar[]>;
   contracts: (underlying: string) => Promise<{ expiries: string[]; lot: number | null }>;
-  chain: (underlying: string, expiry: string) => Promise<{ spot: number | null; rows: ChainRow[] }>;
+  chain: (underlying: string, expiry: string) => Promise<{ spot: number | null; rows: ChainRow[]; estimated?: boolean }>;
   banList: () => Promise<string[] | null>;
   geo: () => Promise<{ shock: boolean; note: string } | null>;
   explain: (facts: string[]) => Promise<string>;
@@ -68,10 +69,29 @@ async function explain(facts: string[]): Promise<string> {
   } catch { return fallback; }
 }
 
+const liveFeed = () => !!process.env.UPSTOX_ACCESS_TOKEN;
+const LIVE_FEED_NOTE = 'a live option feed (Kite)';
+
+/** Without a live option feed: the NSE expiry calendar for Nifty (lot from the contract spec); stocks wait for the feed. */
+async function contractsOf(u: string): Promise<{ expiries: string[]; lot: number | null }> {
+  if (liveFeed()) return optionContracts(u);
+  return u === 'NIFTY' ? { expiries: niftyExpiries(dayIST(new Date()), 4), lot: LOT } : { expiries: [], lot: null };
+}
+
+/** Without a live option feed: a Black-Scholes estimate of the Nifty chain from the last 5m close and India VIX. */
+async function chainOf(u: string, expiry: string): Promise<{ spot: number | null; rows: ChainRow[]; estimated?: boolean }> {
+  if (liveFeed()) return optionChain(u, expiry);
+  if (u !== 'NIFTY') return { spot: null, rows: [] };
+  const [m5, vix] = await Promise.all([getBars('IN', NIFTY, '5m', 3).catch(() => [] as Bar[]), getBars('IN', VIX, '1d', 10).catch(() => [] as Bar[])]);
+  const spot = m5.at(-1)?.c ?? null, v = vix.at(-1)?.c ?? null;
+  if (spot == null || v == null) return { spot, rows: [] };
+  return { spot, rows: estimatedChain(spot, v, expiry, new Date()), estimated: true };
+}
+
 export const liveDeps: ScanDeps = {
   bars: (symbol, tf, days) => getBars('IN', symbol, tf, days),
   usFutures: (now) => yahooBars('ES=F', '1d', new Date(now.getTime() - 10 * 864e5).toISOString()),
-  contracts: optionContracts, chain: optionChain, banList: fnoBanList, geo: geoShock, explain,
+  contracts: contractsOf, chain: chainOf, banList: fnoBanList, geo: geoShock, explain,
 };
 
 interface Ctx { now: Date; today: string; vix: number | null; vixPrev: number | null; esChg: number | null; events: string[]; shock: boolean; niftySide: Side | null; breadth: { above: number; total: number }; ban: string[] | null }
@@ -108,15 +128,16 @@ async function evaluate(u: string, deps: ScanDeps, ctx: Ctx, d1: Bar[], opts: { 
   const lot = u === 'NIFTY' ? con.lot ?? LOT : con.lot;
   const nearest = con.expiries.find((e) => e >= ctx.today) ?? null;
   const expiry = pickExpiry(con.expiries, ctx.today);
-  detail.expiry = con.expiries.length ? `Nearest ${u === 'NIFTY' ? 'weekly' : 'monthly'} ${nearest}${nearest === ctx.today ? ' (expiry today: blocked)' : ''}; trading ${expiry ?? 'none'}` : 'Needs UPSTOX_ACCESS_TOKEN for expiries';
+  detail.expiry = con.expiries.length ? `Nearest ${u === 'NIFTY' ? 'weekly' : 'monthly'} ${nearest}${nearest === ctx.today ? ' (expiry today: blocked)' : ''}; trading ${expiry ?? 'none'}` : `Needs ${LIVE_FEED_NOTE} for expiries`;
   if (!expiry || !lot) return { candidate: null, note: !lot ? 'Setup found but the lot size is unknown' : 'Setup found but no expiry with 3+ trading days', detail };
 
-  const chain = await deps.chain(u, expiry).catch(() => ({ spot: null, rows: [] as ChainRow[] }));
+  const chain = await deps.chain(u, expiry).catch(() => ({ spot: null, rows: [] as ChainRow[], estimated: false }));
   const spot = chain.spot ?? lastBar.c;
   const band = spot * 0.012;
   const callAdd = chain.rows.filter((r) => r.strike > spot && r.strike <= spot + band).reduce((s, r) => s + r.ce.oiChange, 0);
   const putAdd = chain.rows.filter((r) => r.strike < spot && r.strike >= spot - band).reduce((s, r) => s + r.pe.oiChange, 0);
-  detail.chain = chain.rows.length ? `Call OI added above: ${(callAdd / 1e5).toFixed(1)} lakh · put OI added below: ${(putAdd / 1e5).toFixed(1)} lakh` : 'Option chain needs UPSTOX_ACCESS_TOKEN';
+  detail.chain = chain.estimated ? `Premiums estimated from India VIX; no open-interest data until ${LIVE_FEED_NOTE} is connected`
+    : chain.rows.length ? `Call OI added above: ${(callAdd / 1e5).toFixed(1)} lakh · put OI added below: ${(putAdd / 1e5).toFixed(1)} lakh` : `Option chain needs ${LIVE_FEED_NOTE}`;
   const pick = pickStrike(chain.rows, side, opts.stock ? { maxSpreadPct: 0.015 } : {});
   const dist = Math.abs(spot - (g4.stopLevel as number));
   const plan = pick ? premiumPlan(pick.ltp, pick.delta, dist) : null;
@@ -138,7 +159,8 @@ async function evaluate(u: string, deps: ScanDeps, ctx: Ctx, d1: Bar[], opts: { 
   const risk1 = Math.round((plan.entry - plan.stop) * lot);
   const facts = [...gates, `Score ${score.score} of 100 (Grade ${score.grade})`, `India VIX ${ctx.vix?.toFixed(1) ?? 'n/a'}`,
     opts.stock ? `Nifty trend ${ctx.niftySide ? `allows ${ctx.niftySide}` : 'is undecided'}` : `${ctx.breadth.above} of ${ctx.breadth.total} heavyweights above their 20-day EMA`,
-    `Risk about ₹${risk1} per account for 1 lot of ${lot}`, ...(opts.stock ? ['Monthly stock option; check the results date before approving'] : [])];
+    `Risk about ₹${risk1} per account for 1 lot of ${lot}`, ...(opts.stock ? ['Monthly stock option; check the results date before approving'] : []),
+    ...(chain.estimated ? ['Premium, stop and target are estimates from India VIX: check the live premium in Groww and re-price before entering'] : [])];
   return { candidate: { underlying: u, lot, side, expiry, strike: pick.strike, plan, gates, factors, score, vetoes, facts }, note: `${side} setup · score ${score.score} · Grade ${score.grade}`, detail };
 }
 
@@ -193,9 +215,9 @@ export async function runScan(db: SupabaseClient, now = new Date(), mode: 'brief
   const nEval = scanning ? await evaluate('NIFTY', deps, ctx, d1, { stock: false }) : null;
   add('Pivot', 'ok', dirsLine(nDirs.m, nDirs.w, nDirs.d, niftySide));
   const nCon = nEval?.detail.expiry ? null : await deps.contracts('NIFTY').catch(() => ({ expiries: [] as string[], lot: null }));
-  add('Expiry', nEval?.detail.expiry || nCon?.expiries.length ? 'ok' : 'waiting', nEval?.detail.expiry ?? (nCon?.expiries.length ? `Nearest weekly ${nCon.expiries.find((e) => e >= today)}` : 'Needs UPSTOX_ACCESS_TOKEN for expiries'));
+  add('Expiry', nEval?.detail.expiry || nCon?.expiries.length ? 'ok' : 'waiting', nEval?.detail.expiry ?? (nCon?.expiries.length ? `Nearest weekly ${nCon.expiries.find((e) => e >= today)}` : `Needs ${LIVE_FEED_NOTE} for expiries`));
   const chainNote = nEval?.detail.chain;
-  add('Chain', chainNote && !chainNote.startsWith('Option') ? 'ok' : 'waiting', chainNote ?? 'Read when a Nifty setup reaches Gate 4');
+  add('Chain', chainNote && !chainNote.startsWith('Option') && !chainNote.startsWith('Premiums') ? 'ok' : 'waiting', chainNote ?? 'Read when a Nifty setup reaches Gate 4');
 
   if (!scanning) {
     add('Strategist', 'ok', mode === 'brief' ? 'Brief written; scans start at 9:45' : !lastBar ? 'Waiting for the session' : 'Outside the 9:45–14:30 entry window');
