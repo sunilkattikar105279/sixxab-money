@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Reel } from './Reel';
+import { AnswerText } from './AnswerText';
 import { JoinButton } from './JoinButton';
 import { track } from '@/lib/track';
 
-interface Answer { answer: string; domain: string; consulted?: string | null; sources: { name: string; asOf?: string }[]; confidence?: string; ledgerId?: string | null; videos?: { title: string; url: string }[]; error?: string }
+interface Answer { answer: string; domain: string; agent?: string; consulted?: string | null; consultedAgent?: string | null; sources: { name: string; asOf?: string }[]; confidence?: string; ledgerId?: string | null; videos?: { title: string; url: string }[]; error?: string }
 
 export function AgentAsk({ title, suggestions, initial, autoRun }: { title: string; suggestions: string[]; initial?: string; autoRun?: boolean }) {
   const [q, setQ] = useState(initial ?? '');
@@ -55,9 +56,9 @@ export function AgentAsk({ title, suggestions, initial, autoRun }: { title: stri
             </div>
           ) : (
             <>
-              <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{a.answer}</p>
+              <AnswerText text={a.answer} />
               <p className="dim" style={{ margin: '8px 0 0', fontSize: 12 }}>
-                Agent: {a.domain}{a.consulted ? ` + ${a.consulted}` : ''}{a.confidence ? ` · confidence ${a.confidence}` : ''} · Sources: {a.sources.length ? a.sources.map((s) => s.name + (s.asOf ? ` (${s.asOf})` : '')).join('; ') : 'none used'}
+                Agent: {a.agent ?? a.domain}{a.consulted ? ` + ${a.consultedAgent ?? a.consulted}` : ''}{a.confidence ? ` · confidence ${a.confidence}` : ''} · Sources: {a.sources.length ? a.sources.map((s) => s.name + (s.asOf ? ` (${s.asOf})` : '')).join('; ') : 'none used'}
                 {a.ledgerId ? ` · trail #${a.ledgerId.slice(0, 8)}` : ''}
               </p>
               {a.videos && a.videos.length > 0 && <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10 }}>{a.videos.map((v) => <Reel key={v.url} url={v.url} title={v.title} compact />)}</div>}

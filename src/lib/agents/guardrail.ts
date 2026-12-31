@@ -63,8 +63,8 @@ function refusalFor(flags: string[], ctx: GuardContext): string {
   if (flags.includes('partisan')) {
     return 'I lay out each side’s case and the facts, but I don’t take political sides. Want the both-sides brief? ' + DISCLAIMER;
   }
-  const regulator = ctx.country === 'IN' ? 'SEBI' : 'the SEC';
-  return `I can’t tell you to buy or sell a specific investment: that needs a ${regulator}-registered adviser. I can show scenarios and the trade-offs so you can decide. ` + DISCLAIMER;
+  const regulator = ctx.country === 'IN' ? 'a SEBI' : 'an SEC';
+  return `I can’t tell you to buy or sell a specific investment: that needs ${regulator}-registered adviser. I can show scenarios and the trade-offs so you can decide. ` + DISCLAIMER;
 }
 
 /** India education content may not use market price data from the preceding 30 days (SEBI, from July 1, 2026). */
