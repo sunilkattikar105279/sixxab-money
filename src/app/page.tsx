@@ -12,6 +12,7 @@ import { getMember } from '@/lib/member';
 import { loanCost } from '@/lib/money-check';
 import { STAGES, stageOf } from '@/lib/sixs';
 import { ldJson } from '@/lib/entity';
+import { MONEY_CLEAN_HTML } from './moneyClean';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -25,11 +26,28 @@ const FAQ = [
   ['What happens to my data?', 'It stays private. We never sell it and there are no ads. What you type in the free tools is not sent to us at all.'],
   ['Who can join?', 'Adults in the US and India, and ages 11 to 17 through a parent.'],
 ] as const;
+// The FAQ on the clean landing page that signed-out visitors see (S's Dec 31 standard: simple, clean, teal).
+const CLEAN_FAQ = [
+  ['Is SIXXAB Money free?', 'Yes. Joining is free for everyone. Paid plans come later, and founding members get 12 months of Plus free.'],
+  ['Is this investment advice?', 'No. SIXXAB Money is education only, not investment advice.'],
+  ['Who is it for?', 'Anyone in India or the US who wants a plan for their next pay, their loans and their savings.'],
+  ['Do I need to link my bank?', 'No. You put in your own numbers.'],
+] as const;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams;
   if (m) redirect(`/markets?m=${m === 'IN' || m === 'GLOBAL' ? m : 'US'}`); // old links to a market's dashboard
-  const [me, [brief]] = await Promise.all([getMember(), videos({ topic: 'daily-brief', limit: 1 })]);
+  const me = await getMember();
+  if (!me?.member) {
+    // Signed-out visitors get the clean landing page; every tool stays one click away in its header and cards.
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({ '@type': 'FAQPage', mainEntity: CLEAN_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) }} />
+        <div dangerouslySetInnerHTML={{ __html: MONEY_CLEAN_HTML }} />
+      </>
+    );
+  }
+  const [brief] = await videos({ topic: 'daily-brief', limit: 1 });
   const thumb = brief ? await briefThumb(brief.id) : null;
   const member = me?.member ?? null, coach = PROMOS.find((p) => p.id === 'coach');
   const flat = loanCost({ amount: 100000, pay: 5000, months: 24, fees: 3000 });
