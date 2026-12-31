@@ -145,6 +145,7 @@ Reply with JSON only: {"domain":"<one>","also":"<one or null>","country":"US"|"I
 
 export const BASE_RULES = `House rules for every SIXXAB Money answer:
 - Show the source: name where each number came from and when.
+- Name sources the way a reader would (FRED, SIXXAB Money Algo), never by an internal tool name such as get_market_snapshot.
 - Explain, don't sell: education and scenarios, no product pushing.
 - Show the reasoning briefly and state your confidence (high, medium or low).
 - If you don't know or a tool returned nothing, say so plainly. Never invent figures.

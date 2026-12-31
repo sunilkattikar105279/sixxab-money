@@ -15,6 +15,9 @@ export interface AskInput {
 export interface AskResult {
   answer: string;
   domain: Domain;
+  /** The agent's display name, e.g. Gate. */
+  agent: string;
+  consultedAgent?: string | null;
   sources: { name: string; asOf?: string }[];
   flags: string[];
   model: string;
@@ -31,6 +34,17 @@ const answerModel = () => process.env.SIXXAB_ANSWER_MODEL || 'claude-sonnet-5-5'
 function client() {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set');
   return new Anthropic();
+}
+
+/**
+ * Questions that name another SIXXAB app go straight to its guide, without asking a model. The model router sometimes
+ * answered these itself instead of classifying them, which sent them to the tutor.
+ */
+export function namedSystem(question: string): { domain: Domain; also: Domain | null } | null {
+  const algo = /\bsixxab(\s+money)?\s+algo\b|\balgo\.sixxab\b/i.test(question);
+  const capital = /\bsixxab\s+capital\b|\bcapital\.sixxab\b/i.test(question);
+  if (algo) return { domain: 'algo', also: capital ? 'capital' : null };
+  return capital ? { domain: 'capital', also: null } : null;
 }
 
 export async function route(question: string): Promise<{ domain: Domain; also?: Domain | null; country: string }> {
@@ -71,11 +85,11 @@ export async function ask({ question, memberId, ctx, mood }: AskInput): Promise<
   // Distress: no market content, no model call; support first.
   if (emo.escalate) {
     call('guardrail', 'review', { domain: 'coach' });
-    return { answer: emo.preface ?? '', domain: 'coach', sources: [], flags: ['distress_support'], model: 'rules', emotion: { ...emo, signals }, handshakes, videos: [] };
+    return { answer: emo.preface ?? '', domain: 'coach', agent: DOMAINS.coach.label, sources: [], flags: ['distress_support'], model: 'rules', emotion: { ...emo, signals }, handshakes, videos: [] };
   }
 
   // 2. Route to a domain agent.
-  const routed = await route(question);
+  const routed = namedSystem(question) ?? await route(question);
   const domain = domainFor(routed.domain, ctx.isMinor);
   const second = routed.also ? domainFor(routed.also, ctx.isMinor) : null;
   const also = second === domain ? null : second;
@@ -102,7 +116,7 @@ export async function ask({ question, memberId, ctx, mood }: AskInput): Promise<
   const g = guard(final || 'I could not find an answer to that yet.', ctx);
   const answer = emo.preface ? `${emo.preface}\n\n${g.text}` : g.text;
   const confidence = /confidence:\s*(high|medium|low)/i.exec(final)?.[1]?.toLowerCase();
-  return { answer, domain, sources, flags: g.flags, model: answerModel(), confidence, emotion: { ...emo, signals }, handshakes, consulted: also ?? null, videos: dedupe(vids) };
+  return { answer, domain, agent: agent.label, consultedAgent: also ? DOMAINS[also].label : null, sources, flags: g.flags, model: answerModel(), confidence, emotion: { ...emo, signals }, handshakes, consulted: also ?? null, videos: g.ok ? dedupe(vids) : [] };
 }
 
 const dedupe = (v: AskResult['videos']) => v.filter((x, i) => v.findIndex((y) => y.url === x.url) === i).slice(0, 2);

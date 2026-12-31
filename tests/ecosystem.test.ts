@@ -6,7 +6,7 @@ import { DESKS } from '@/lib/desks';
 import { AGENTS as FO_AGENTS } from '@/lib/fo-data';
 import { handshake, envelope } from '@/lib/agents/handshake';
 import { guard } from '@/lib/agents/guardrail';
-import { domainFor } from '@/lib/agents/orchestrator';
+import { domainFor, namedSystem } from '@/lib/agents/orchestrator';
 import { runTool, toolSchemas } from '@/lib/agents/tools';
 import { bestRoute } from '@/lib/search';
 
@@ -56,6 +56,18 @@ describe('asking about Algo and Capital', () => {
     expect(handshake(envelope('orchestrator', 'capital', 'answer', {})).accepted).toBe(true);
     expect(handshake(envelope('orchestrator', 'algo', 'order', {})).accepted).toBe(false);
     expect(handshake(envelope('algo', 'markets', 'answer', {})).accepted).toBe(false);
+  });
+  it('sends a question that names either app straight to its guide', () => {
+    expect(namedSystem('What signal is SIXXAB Algo giving on Nifty right now and which strike should I buy?')?.domain).toBe('algo');
+    expect(namedSystem('What can SIXXAB Capital show me about my risk?')?.domain).toBe('capital');
+    expect(namedSystem('How is SIXXAB Money Algo different from SIXXAB Capital?')).toEqual({ domain: 'algo', also: 'capital' });
+    expect(namedSystem('How much working capital does my shop need?')).toBeNull();
+    expect(namedSystem('What is algo trading?')).toBeNull();
+  });
+  it('words the refusal properly in both countries', () => {
+    const say = (country: 'US' | 'IN') => guard('You should buy this.', { isMinor: false, country, adviceRegistered: false }).text;
+    expect(say('US')).toContain('needs an SEC-registered adviser');
+    expect(say('IN')).toContain('needs a SEBI-registered adviser');
   });
   it('sends under-18s to the tutor instead of the trading guide', () => {
     expect(domainFor('algo', true)).toBe('tutor');
