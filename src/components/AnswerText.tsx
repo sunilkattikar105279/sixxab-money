@@ -6,8 +6,10 @@ export function AnswerText({ text }: { text: string }) {
   return (
     <div className="answer">
       {blocks(text).map((b, i) => {
-        if (b.kind === 'ul') return <ul key={i}>{b.items.map((x, j) => <li key={j}><Line xs={x} /></li>)}</ul>;
-        if (b.kind === 'ol') return <ol key={i}>{b.items.map((x, j) => <li key={j}><Line xs={x} /></li>)}</ol>;
+        if ('items' in b) {
+          const items = b.items.map((x, j) => <li key={j}><Line xs={x} /></li>);
+          return b.kind === 'ul' ? <ul key={i}>{items}</ul> : <ol key={i}>{items}</ol>;
+        }
         return b.kind === 'h' ? <h3 key={i}><Line xs={b.spans} /></h3> : <p key={i}><Line xs={b.spans} /></p>;
       })}
     </div>
