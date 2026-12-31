@@ -6,6 +6,7 @@ const ITEMS = [
   { href: '/my-money', label: 'Dashboard', hint: 'Today' },
   { href: '/my-money/journey', label: 'Journey', hint: 'Your 6 stages' },
   { href: '/my-money/trainings', label: 'Trainings', hint: 'For your stage' },
+  { href: '/my-money/portfolio', label: 'Portfolio', hint: 'Everything, risk first' },
   { href: '/my-money/manage', label: 'Manage money', hint: 'Budget, debts, net worth' },
   { href: '/my-money/grow', label: 'Grow money', hint: 'Signals and auto-trades' },
 ];
