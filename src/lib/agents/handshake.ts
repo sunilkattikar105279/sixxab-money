@@ -2,14 +2,14 @@
 // checked against the registry's call matrix and contract version, then logged (handshake_log table).
 import { z } from 'zod';
 
-export const AGENTS = ['orchestrator', 'markets', 'economy', 'liquidity', 'credit', 'world', 'corporate', 'funds', 'crossborder', 'commodities', 'coach', 'twin', 'tutor', 'calm', 'guardrail', 'learner'] as const;
+export const AGENTS = ['orchestrator', 'markets', 'economy', 'liquidity', 'credit', 'world', 'corporate', 'funds', 'crossborder', 'commodities', 'algo', 'capital', 'coach', 'twin', 'tutor', 'calm', 'guardrail', 'learner'] as const;
 export type AgentId = (typeof AGENTS)[number];
 
 export const CONTRACT_VERSION = '1.0';
 
 /** Who may ask whom, for what. Anything not listed is refused. */
 export const CALL_MATRIX: Record<AgentId, Partial<Record<AgentId, string[]>>> = {
-  orchestrator: { markets: ['answer'], economy: ['answer'], liquidity: ['answer'], credit: ['answer'], world: ['answer'], corporate: ['answer'], funds: ['answer'], crossborder: ['answer'], commodities: ['answer'], coach: ['answer'], twin: ['answer'], tutor: ['answer'], calm: ['assess'], guardrail: ['review'] },
+  orchestrator: { markets: ['answer'], economy: ['answer'], liquidity: ['answer'], credit: ['answer'], world: ['answer'], corporate: ['answer'], funds: ['answer'], crossborder: ['answer'], commodities: ['answer'], algo: ['answer'], capital: ['answer'], coach: ['answer'], twin: ['answer'], tutor: ['answer'], calm: ['assess'], guardrail: ['review'] },
   coach: { calm: ['assess'], markets: ['facts'], economy: ['facts'], liquidity: ['facts'], credit: ['facts'], twin: ['scenario'], tutor: ['lesson'] },
   markets: { economy: ['facts'], liquidity: ['facts'], credit: ['facts'] },
   economy: { markets: ['facts'], liquidity: ['facts'], credit: ['facts'] },
@@ -21,6 +21,9 @@ export const CALL_MATRIX: Record<AgentId, Partial<Record<AgentId, string[]>>> = 
   crossborder: { economy: ['facts'], world: ['facts'] },
   commodities: { markets: ['facts'], economy: ['facts'], world: ['facts'] },
   twin: { economy: ['facts'], calm: ['assess'] },
+  // The Algo and Capital guides explain their systems. They cannot call any other agent, and no order intent exists.
+  algo: {},
+  capital: {},
   tutor: {},
   calm: {},
   guardrail: {},

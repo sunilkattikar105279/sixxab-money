@@ -7,6 +7,8 @@ import { adminClient } from '../supabase/admin';
 import { searchVideos } from '../media';
 import { levelsAllowed } from '../compliance';
 import { getSentiment } from '../data/regime';
+import { ALGO_FACTS, CAPITAL_FACTS, describeSystem } from './ecosystem';
+import { CONTROLS, DESKS } from '../desks';
 import { creditSnapshot, creditBrief } from '../data/credit';
 
 export interface ToolOut {
@@ -65,6 +67,16 @@ const ALL: Record<string, Anthropic.Tool> = {
     name: 'get_policy_briefs',
     description: 'Published, editor-reviewed policy and geopolitics briefs (facts, both views, what it means for money).',
     input_schema: { type: 'object', properties: { topic: { type: 'string' } } },
+  },
+  get_algo_system: {
+    name: 'get_algo_system',
+    description: 'How SIXXAB Money Algo works, from its public description: status, steps, limits, the role of AI, and each agent with whether it is running. Contains no signals, trades or results.',
+    input_schema: { type: 'object', properties: {} },
+  },
+  get_capital_system: {
+    name: 'get_capital_system',
+    description: 'How SIXXAB Capital works: what is open, the portfolio risk check, the six research desks, the sign-off steps, each agent with its status, and any published research notes. Contains no holdings.',
+    input_schema: { type: 'object', properties: {} },
   },
   find_videos: {
     name: 'find_videos',
@@ -139,6 +151,14 @@ export async function runTool(name: string, input: Record<string, unknown>, opts
       if (input.topic) q = q.ilike('tag', `%${String(input.topic)}%`);
       const { data } = await q;
       return { data: data ?? [], sources: (data ?? []).map((b) => ({ name: `Brief: ${b.title} (${b.sources})`, asOf: b.published_on })) };
+    }
+    case 'get_algo_system':
+      return { data: { ...ALGO_FACTS, agents: describeSystem('algo') }, sources: [{ name: 'SIXXAB Money Algo (algo.sixxab.com)' }] };
+    case 'get_capital_system': {
+      // Published notes only, the same rows any visitor can read on capital.sixxab.com/research.
+      const db = adminClient();
+      const { data: notes } = db ? await db.from('research_notes').select('desk, title, body, published_at').eq('status', 'published').order('published_at', { ascending: false }).limit(3) : { data: [] };
+      return { data: { ...CAPITAL_FACTS, desks: DESKS.map(({ name, covers, agents }) => ({ name, covers, agents })), signOff: CONTROLS, agents: describeSystem('capital'), publishedNotes: notes ?? [] }, sources: [{ name: 'SIXXAB Capital (capital.sixxab.com)' }] };
     }
     case 'find_videos': {
       const vids = await searchVideos(String(input.query || ''), 2);

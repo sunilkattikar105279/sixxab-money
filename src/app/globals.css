@@ -362,3 +362,43 @@ input[type='range'] { accent-color: var(--teal); min-height: 28px; padding: 0; b
 .home .plan-say { margin-top: 12px; } .home .plan-left { margin-bottom: 12px; } .home-copy h1 span { display: block; }
 @media (max-width: 640px) { .top .row { gap: 12px; padding: 12px 16px; } .top .btn { padding: 0 13px; } .top-search { order: 3; flex-basis: 100%; } .sx-wm b { font-size: 18px; } .nav { flex-wrap: nowrap; padding: 0 12px; } }
 .home-copy h1 { text-wrap: balance; }
+
+/* Ask page: the 360-degree agent map (deep blue and teal; state is shown by shape as well as colour) */
+.ask360 { --sys-money: #1D4ED8; --sys-algo: #0F766E; --sys-capital: #0B1F44; font-size: 15px; }
+.ask360 h2 { font-size: 21px; letter-spacing: -.01em; }
+.ask360 .btn-gold { background: var(--sys-money); color: #fff; }
+.ask360 .sys-lede { margin: 6px 0 0; color: var(--muted); max-width: 46em; }
+.sys-top { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 36px; align-items: center; }
+.sys-ring { width: 100%; height: auto; display: block; }
+.sys-ring text { text-anchor: middle; font-family: var(--body); font-size: 15px; fill: #fff; }
+.sys-ring .ring-name { font: 700 21px var(--head); }
+.sys-ring .ring-ask { font: 700 30px var(--head); fill: var(--text); } .sys-ring .ring-sub { fill: var(--muted); font-size: 14px; }
+.ring-money { stroke: var(--sys-money); } .ring-algo { stroke: var(--sys-algo); } .ring-capital { stroke: var(--sys-capital); }
+.ring-check { fill: none; stroke: var(--line2); stroke-width: 2; stroke-dasharray: 4 5; } .ring-mid { fill: var(--panel2); }
+.sys-intro > p { margin: 8px 0 18px; font-size: 16px; max-width: 40em; }
+.sys-intro dl { margin: 0; display: grid; gap: 12px; } .sys-intro dt { font-weight: 700; } .sys-intro dd { margin: 0; color: var(--muted); max-width: 44em; }
+.sys-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sys-card { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 16px; } .sys-card > p { margin: 0; }
+.sys-card .sys-open { font-weight: 700; } .sys-money .sys-open { color: var(--sys-money); } .sys-algo .sys-open { color: var(--sys-algo); } .sys-capital .sys-open { color: var(--sys-capital); }
+.sys-card dl { margin: 0; display: grid; gap: 2px; } .sys-card dt { font-weight: 700; margin-top: 6px; } .sys-card dd { margin: 0; color: var(--muted); }
+.sys-card > a { margin-top: auto; padding-top: 8px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.sys-counts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .sys-counts li { display: flex; gap: 8px; align-items: center; }
+.st { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--sys-algo); background: var(--sys-algo); display: inline-block; }
+.st-pilot { background: linear-gradient(90deg, var(--sys-algo) 50%, transparent 50%); }
+.st-connect { border-color: var(--red); background: transparent; border-radius: 2px; }
+.st-ready { border-color: var(--dim); background: transparent; }
+.st-planned { border-color: var(--dim); background: transparent; border-style: dotted; }
+.sys-key { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--muted); } .sys-key li { display: flex; gap: 8px; align-items: center; } .sys-key b { color: var(--text); }
+.sys-table { margin: 16px 0 12px; table-layout: fixed; font-size: 14px; } .sys-table th, .sys-table td { vertical-align: top; padding: 12px 10px; }
+.sys-table thead th { font: 700 15px var(--head); color: var(--text); border-bottom: 3px solid var(--line2); } .sys-table .th-money { border-color: var(--sys-money); } .sys-table .th-algo { border-color: var(--sys-algo); } .sys-table .th-capital { border-color: var(--sys-capital); }
+.sys-table tbody th { border-top: 1px solid var(--line); font-weight: 700; color: var(--text); } .sys-table tbody th small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--muted); }
+.sys-table ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sys-agent { display: flex; gap: 9px; align-items: flex-start; } .sys-agent .st { margin-top: 5px; } .sys-agent small { display: block; font-size: 13px; color: var(--muted); }
+.ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 14px 0; } .ops h3 { font-size: 15px; } .ops dl { margin: 8px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; } .ops dt { color: var(--muted); } .ops dd { margin: 0; font-weight: 700; text-align: right; }
+.ask360 summary { padding: 11px 0; cursor: pointer; font-weight: 700; } .ops-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; } .ops-links { display: flex; gap: 18px; margin: 10px 0 0; }
+@media (max-width: 860px) {
+  .sys-top, .sys-cards, .ops { grid-template-columns: 1fr; } .sys-ring { max-width: 340px; margin: 0 auto; }
+  .sys-table, .sys-table tbody, .sys-table tr, .sys-table td, .sys-table tbody th { display: block; } .sys-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sys-table ul { grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .sys-table tbody th { padding: 16px 0 4px; font-size: 17px; } .sys-table td { border-top: 0; padding: 8px 0; } .sys-table td::before { content: attr(data-label); display: block; margin-bottom: 6px; font-weight: 700; color: var(--sys-money); }
+}

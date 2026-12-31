@@ -27,6 +27,8 @@ const PAGES: { words: RegExp; label: string; href: string }[] = [
   { words: /^(levels?|s&p levels|spx|qqq levels)$/i, label: 'Levels', href: '/levels' },
   { words: /^(learn|lessons?|stages?|journey)$/i, label: 'Learn', href: '/learn' },
   { words: /^(maps?|heat ?map)$/i, label: 'Maps', href: '/maps' },
+  { words: /^(sixxab )?(money )?algo( trading)?$/i, label: 'SIXXAB Money Algo agents', href: '/ask#algo' },
+  { words: /^sixxab capital$/i, label: 'SIXXAB Capital agents', href: '/ask#capital' },
   { words: /^(my money|budget|plan|dashboard)$/i, label: 'My Money', href: '/my-money' },
 ];
 

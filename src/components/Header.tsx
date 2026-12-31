@@ -76,6 +76,8 @@ export function Footer({ note }: { note: string }) {
       </div>
       <nav aria-label="The SIXXAB family" className="foot-links">
         <a href="https://sixxab.ai/">SIXXAB AI</a>
+        <a href="https://algo.sixxab.com/">SIXXAB Money Algo</a>
+        <a href="https://capital.sixxab.com/">SIXXAB Capital</a>
         <a href="https://school.sixxab.com/">SIXXAB School</a>
         <a href="https://library.sixxab.com/">SIXXAB Library</a>
         <a href="https://brands.sixxab.ai/brands">SIXXAB Brands</a>
