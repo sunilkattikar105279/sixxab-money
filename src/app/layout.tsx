@@ -44,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Analytics />
         {/* Zabby, the SIXXAB first-level support chat, served from sixxab.ai (hand-offs go to the SIXXAB Support tab). */}
         <Script src="https://sixxab.ai/helpdesk.js" strategy="lazyOnload" />
+        <Script src="https://sixxab.ai/social.js" strategy="lazyOnload" />
       </body>
     </html>
   );
