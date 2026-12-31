@@ -50,6 +50,9 @@ export async function route(question: string): Promise<{ domain: Domain; also?: 
   return { domain: 'tutor', country: 'GLOBAL' };
 }
 
+/** Trading systems are for adults: an under-18 who asks about Algo gets the tutor instead. */
+export const domainFor = (d: Domain, isMinor: boolean): Domain => (isMinor && d === 'algo' ? 'tutor' : d);
+
 /** Assess → route → answer with tools → guardrail. Every step is recorded by the caller in the transparency ledger. */
 export async function ask({ question, memberId, ctx, mood }: AskInput): Promise<AskResult> {
   const handshakes: AskResult['handshakes'] = [];
@@ -72,7 +75,10 @@ export async function ask({ question, memberId, ctx, mood }: AskInput): Promise<
   }
 
   // 2. Route to a domain agent.
-  const { domain, also } = await route(question);
+  const routed = await route(question);
+  const domain = domainFor(routed.domain, ctx.isMinor);
+  const second = routed.also ? domainFor(routed.also, ctx.isMinor) : null;
+  const also = second === domain ? null : second;
   const agent = DOMAINS[domain];
   call(domain, 'answer', { question });
   const tools = toolSchemas(agent.tools);

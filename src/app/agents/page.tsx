@@ -4,13 +4,14 @@ import { Header, Footer } from '@/components/Header';
 import { TEAM, POWERED_BY } from '@/lib/agents/team';
 import { AGENT_SYSTEM, AUTONOMY } from '@/lib/platform';
 
-export const metadata: Metadata = { alternates: { canonical: '/agents' }, title: 'Meet the agents', description: 'Quant, Sigma, Pulse, Ledger, Basket, Remit, Spot, Twin and the rest of the SIXXAB Money agent team, and how they work together.' };
+export const metadata: Metadata = { alternates: { canonical: '/agents' }, title: 'Meet the agents', description: 'Quant, Sigma, Pulse, Ledger, Basket, Remit, Spot, Twin and the rest of the SIXXAB Money agent team, and how they work with SIXXAB Money Algo and SIXXAB Capital.' };
 
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: 'Market analysis', keys: ['quant', 'sigma', 'pulse', 'delta', 'pivot', 'moat'] },
   { title: 'Briefs and context', keys: ['tape', 'macro', 'tide', 'spread', 'geo', 'epoch'] },
   { title: 'Business, funds and cross-border', keys: ['ledger', 'basket', 'remit', 'spot'] },
   { title: 'Your money journey', keys: ['mentor', 'twin', 'basis'] },
+  { title: 'Guides to our other apps', keys: ['gate', 'house'] },
   { title: 'Safety', keys: ['audit'] },
 ];
 
@@ -34,7 +35,7 @@ export default function Agents() {
             <defs><marker id="ag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--teal)" /></marker></defs>
             <text x={405} y={60} textAnchor="middle" fontSize={11.5} fill="var(--muted)">Quant · Sigma · Pulse · Delta · Pivot · Moat</text>
             <text x={405} y={155} textAnchor="middle" fontSize={11.5} fill="var(--muted)">Tape · Macro · Tide · Spread · Geo · Ledger · Basket</text>
-            <text x={405} y={172} textAnchor="middle" fontSize={11.5} fill="var(--muted)">Remit · Spot · Mentor · Twin · Basis</text>
+            <text x={405} y={172} textAnchor="middle" fontSize={11.5} fill="var(--muted)">Remit · Spot · Mentor · Twin · Basis · Gate · House</text>
             <text x={560} y={195} textAnchor="middle" fontSize={11.5} fill="var(--muted)">sources, balance, no buy/sell calls</text>
           </svg>
         </section>
@@ -53,6 +54,10 @@ export default function Agents() {
             </div>
           </section>
         ))}
+        <section className="card lp-section" aria-labelledby="sys-h">
+          <h2 id="sys-h" style={{ fontSize: 20 }}>Beyond Money: Algo and Capital</h2>
+          <p style={{ margin: 0 }}>SIXXAB Money Algo and SIXXAB Capital have agents of their own. <Link href="/ask#map-h">See all three systems on one map</Link>, with what is running today and what is not.</p>
+        </section>
         <section className="card lp-section" aria-labelledby="v2-h">
           <div className="lp-kicker">Agent system v2</div>
           <h2 id="v2-h" style={{ fontSize: 20 }}>How the agents work, remember and improve</h2>

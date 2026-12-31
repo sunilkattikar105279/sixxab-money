@@ -21,6 +21,7 @@ const ADVICE_PATTERNS = [
   /\b(strong|definite) (buy|sell)\b/i,
   /\bput (all|most) of your (money|savings)\b/i,
   /\btarget price\b/i,
+  /\b(buy|sell|short)\b[^.\n]{0,30}\b\d{3,6}\s?(ce|pe|call|put)\b/i, // a named option contract
 ];
 
 const PARTISAN_PATTERNS = [/\bvote (for|against)\b/i, /\b(the right|the correct) party\b/i, /\bwe (support|endorse)\b/i];

@@ -1,7 +1,7 @@
 // The SIXXAB Money agent team: one orchestrator routes each request to specialist agents named in financial terms.
 // Display names live here so pages, the coach and the daily brief all use the same words.
 
-export type AgentKey = 'quant' | 'sigma' | 'pulse' | 'spread' | 'epoch' | 'delta' | 'pivot' | 'moat' | 'tape' | 'macro' | 'geo' | 'mentor' | 'basis' | 'audit' | 'tide' | 'ledger' | 'basket' | 'remit' | 'spot' | 'twin';
+export type AgentKey = 'quant' | 'sigma' | 'pulse' | 'spread' | 'epoch' | 'delta' | 'pivot' | 'moat' | 'tape' | 'macro' | 'geo' | 'mentor' | 'basis' | 'audit' | 'tide' | 'ledger' | 'basket' | 'remit' | 'spot' | 'twin' | 'gate' | 'house';
 
 export interface Agent { key: AgentKey; name: string; role: string; term: string; does: string; href: string | null }
 
@@ -25,6 +25,8 @@ export const TEAM: Agent[] = [
   { key: 'remit', name: 'Remit', role: 'Cross-border money', term: 'To remit: to send money across borders', does: 'Explains moving money between the US, India and other countries: the USD/INR rate and the real cost of a transfer, NRE, NRO and FCNR accounts, LRS and FEMA basics, and tax awareness for a move.', href: '/platform#cross-border' },
   { key: 'spot', name: 'Spot', role: 'Metals and energy', term: 'The spot price: the price for delivery today', does: 'Covers gold, silver, copper, crude oil and gas: how they have behaved with rates, the dollar and crises, ways to hold gold in India and the US, and what fuel prices mean for budgets, margins and the rupee.', href: '/platform#metals' },
   { key: 'twin', name: 'Twin', role: 'Money twin', term: 'A digital twin: a working copy used to test a change first', does: 'Builds a what-if copy of your own numbers, or your company’s, and changes one thing at a time (pay the card first or invest, rent or buy, hire or wait) with every assumption shown.', href: '/platform#personal' },
+  { key: 'gate', name: 'Gate', role: 'Algo guide', term: 'A gate: a rule a trade must pass before anything happens', does: 'Explains how SIXXAB Money Algo works: its rules, loss limits, paper testing and which of its agents are running. Never shares a trade or a signal.', href: '/ask#algo' },
+  { key: 'house', name: 'House', role: 'Capital guide', term: 'The house view: what a research team agrees after debate', does: 'Explains how SIXXAB Capital works: the whole-portfolio risk check, the six research desks and the sign-off every note needs.', href: '/ask#capital' },
   { key: 'mentor', name: 'Mentor', role: 'Money coach', term: 'Your guide through the six stages', does: 'Guides you through the SIXXAB stages with a 90-day plan and monthly check-ins.', href: '/ask' },
   { key: 'basis', name: 'Basis', role: 'Learning', term: 'The foundation (and cost basis, basis points)', does: 'Teaches money basics at your age and stage, with a 12-week track per stage.', href: '/learn' },
   { key: 'audit', name: 'Audit', role: 'Guardrails', term: 'Independent checking', does: 'Checks every answer before you see it: sources cited, both sides on politics, no buy or sell calls.', href: null },
