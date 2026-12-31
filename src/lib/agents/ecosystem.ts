@@ -10,7 +10,7 @@ export type JobId = 'market' | 'economy' | 'setups' | 'business' | 'decide' | 'c
 
 export const STATES: Record<AgentState, { label: string; means: string }> = {
   working: { label: 'Working', means: 'In use on SIXXAB Money today' },
-  pilot: { label: 'Private pilot', means: 'Runs on weekdays for the owner only' },
+  pilot: { label: 'Private pilot', means: 'Runs for the owner only' },
   connect: { label: 'Needs a connection', means: 'Built, but waiting for a data feed or key' },
   ready: { label: 'Not started', means: 'Role and rules are set; no research note drafted yet' },
   planned: { label: 'Not built yet', means: 'Planned' },
@@ -67,8 +67,8 @@ const ALGO: SystemAgent[] = [
 
 const CAPITAL: SystemAgent[] = [
   a('capital', 'market', 'ready')('Tape', 'Markets desk'),
-  a('capital', 'economy', 'ready')('Macro', 'Macro and geopolitics desk'),
-  a('capital', 'economy', 'ready')('Tide', 'Macro and geopolitics desk'),
+  a('capital', 'economy', 'pilot')('Macro', 'Macro and geopolitics desk'),
+  a('capital', 'economy', 'pilot')('Tide', 'Macro and geopolitics desk'),
   a('capital', 'economy', 'ready')('Geo', 'Macro and geopolitics desk'),
   a('capital', 'economy', 'planned')('Carry', 'Rates, FX and commodities desk'),
   a('capital', 'setups', 'ready')('Pivot', 'Markets desk'),
@@ -80,7 +80,7 @@ const CAPITAL: SystemAgent[] = [
   a('capital', 'decide', 'planned')('CIO', 'Runs the bull and bear debate'),
   a('capital', 'decide', 'ready')('Mentor', 'Personal finance desk'),
   a('capital', 'check', 'ready')('Sigma', 'Blocks views that break risk limits'),
-  a('capital', 'check', 'ready')('Audit', 'Blocks wording SEBI does not allow'),
+  a('capital', 'check', 'pilot')('Audit', 'Blocks wording SEBI does not allow'),
   a('capital', 'learn', 'ready')('Basis', 'Personal finance desk'),
 ];
 
@@ -126,7 +126,7 @@ export const ALGO_FACTS = {
 
 /** What House may say about Capital. */
 export const CAPITAL_FACTS = {
-  status: 'The portfolio view and risk check are open to members. The research desks are set up but have not drafted a note yet, and publishing stays locked until SEBI research analyst registration.',
+  status: 'The portfolio view and risk check are open to members. One desk, Macro and geopolitics, drafts private notes for the owner on US money supply, inflation, rates and the rupee. The other five desks have not started, and publishing stays locked until SEBI research analyst registration.',
   portfolio: ['Everything a member owns in one private view', 'Five limit checks: largest holding, sector, country, cash buffer and worst stress loss', 'Five stress tests, including 2008 and the Covid crash', 'Value at risk and yearly return (XIRR)'],
   never: 'Capital never places trades.',
 };
