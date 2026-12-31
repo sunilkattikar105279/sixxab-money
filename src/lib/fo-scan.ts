@@ -131,7 +131,7 @@ async function evaluate(u: string, deps: ScanDeps, ctx: Ctx, d1: Bar[], opts: { 
   detail.expiry = con.expiries.length ? `Nearest ${u === 'NIFTY' ? 'weekly' : 'monthly'} ${nearest}${nearest === ctx.today ? ' (expiry today: blocked)' : ''}; trading ${expiry ?? 'none'}` : `Needs ${LIVE_FEED_NOTE} for expiries`;
   if (!expiry || !lot) return { candidate: null, note: !lot ? 'Setup found but the lot size is unknown' : 'Setup found but no expiry with 3+ trading days', detail };
 
-  const chain = await deps.chain(u, expiry).catch(() => ({ spot: null, rows: [] as ChainRow[] }));
+  const chain = await deps.chain(u, expiry).catch(() => ({ spot: null, rows: [] as ChainRow[], estimated: false }));
   const spot = chain.spot ?? lastBar.c;
   const band = spot * 0.012;
   const callAdd = chain.rows.filter((r) => r.strike > spot && r.strike <= spot + band).reduce((s, r) => s + r.ce.oiChange, 0);
