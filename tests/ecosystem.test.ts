@@ -31,7 +31,8 @@ describe('the three-system agent map', () => {
     for (const n of DESKS.flatMap((d) => d.agents)) expect(capital.has(n)).toBe(true);
   });
   it('is honest about what is not running', () => {
-    expect(agentsIn('capital').every((x) => x.state === 'ready' || x.state === 'planned')).toBe(true);
+    expect(agentsIn('capital').some((x) => x.state === 'working')).toBe(false);
+    expect(agentsIn('capital').filter((x) => x.state === 'pilot').map((x) => x.name).sort()).toEqual(['Audit', 'Macro', 'Tide']);
     expect(agentsIn('algo').some((x) => x.state === 'working')).toBe(false);
     for (const s of SYSTEMS) expect(stateCounts(s.id).reduce((t, x) => t + x.n, 0)).toBe(agentsIn(s.id).length);
   });

@@ -4,7 +4,7 @@ import { JOBS, LINKS, STATES, SYSTEMS, agentsIn, sharedAgents, stateCounts, type
 // The 360-degree view of SIXXAB's agents: a ring for the shape of it, a card per system, and one table by job.
 
 const SHORT: Record<SystemId, string> = { money: 'Money', algo: 'Algo', capital: 'Capital' };
-const STATUS_LINE: Record<SystemId, string> = { money: 'Open to all', algo: 'Private pilot', capital: 'Research not started' };
+const STATUS_LINE: Record<SystemId, string> = { money: 'Open to all', algo: 'Private pilot', capital: 'Research in private pilot' };
 
 /** An arc between two angles (degrees, 0 = top, clockwise). */
 function arc(cx: number, cy: number, r: number, from: number, to: number): string {
