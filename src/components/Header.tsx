@@ -71,8 +71,16 @@ export function Footer({ note }: { note: string }) {
           <Link href="/brand">Brand kit</Link>
           <Link href="/metrics">Open metrics</Link>
           <Link href="/status">Status</Link>
+          <Link href="/brief">Daily briefs</Link>
         </nav>
       </div>
+      <nav aria-label="The SIXXAB family" className="foot-links">
+        <a href="https://sixxab.ai/">SIXXAB AI</a>
+        <a href="https://school.sixxab.com/">SIXXAB School</a>
+        <a href="https://library.sixxab.com/">SIXXAB Library</a>
+        <a href="https://brands.sixxab.ai/brands">SIXXAB Brands</a>
+        <a href="https://sunilkattikar.com/">Founder: Sunil Kattikar</a>
+      </nav>
       <SocialLinks compact label="SIXXAB Money on social media" />
       <p className="foot-legal">
         SIXXAB Money provides financial education only. It is not a registered investment adviser or broker-dealer, and not a SEBI-registered adviser or research analyst. Scores, setups and levels are educational scenarios, not recommendations. Investing involves risk, including loss of principal. Market data may be delayed. <Link href="/legal/disclosures">Read the full disclosures</Link>.

@@ -11,6 +11,7 @@ import { PROMOS, briefThumb, videos } from '@/lib/media';
 import { getMember } from '@/lib/member';
 import { loanCost } from '@/lib/money-check';
 import { STAGES, stageOf } from '@/lib/sixs';
+import { ldJson } from '@/lib/entity';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -91,7 +92,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
         </section>
 
         <section className="wrap home-end">
-          <div className="home-faq"><h2>Before you join</h2>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          <div className="home-faq"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({ '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) }} /><h2>Before you join</h2>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
           {!member && <div className="card home-join"><h2>Join free</h2><JoinForm cta="Join free" /></div>}
         </section>
         <div className="wrap"><Footer note="SIXXAB Money · Education, not investment advice" /></div>

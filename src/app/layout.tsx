@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/next';
 import Script from 'next/script';
 import { SITE } from '@/lib/site';
 import { VisitTracker } from '@/components/VisitTracker';
+import { familyGraph } from '@/lib/entity';
 import './globals.css';
 
 const description = 'A free personal money coach for the US and India: plain-English market briefs, a 90-day plan for your goal and a 6-stage money journey from age 11. Education, not investment advice.';
@@ -30,6 +31,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: "(function(){var bad=function(n){return n.indexOf('bis_')===0||n.indexOf('__processed_')===0};var clean=function(el){if(!el||!el.attributes)return;for(var i=el.attributes.length-1;i>=0;i--){var n=el.attributes[i].name;if(bad(n))el.removeAttribute(n)}};new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'&&m.attributeName&&bad(m.attributeName))m.target.removeAttribute(m.attributeName);if(m.addedNodes)m.addedNodes.forEach(function(x){clean(x);if(x.querySelectorAll)x.querySelectorAll('*').forEach(clean)})})}).observe(document.documentElement,{attributes:true,childList:true,subtree:true});})();",
           }}
         />
+        {/* The SIXXAB family graph: same names, descriptions and logo on every SIXXAB site. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: familyGraph([{ '@type': 'WebSite', '@id': `${SITE.url}/#site`, name: SITE.name, url: `${SITE.url}/`, publisher: { '@id': 'https://money.sixxab.com/#org' } }]) }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700&family=Mukta:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />

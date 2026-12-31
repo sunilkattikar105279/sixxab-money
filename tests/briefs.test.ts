@@ -1,26 +1,27 @@
-import { describe, it, expect } from 'vitest';
-import { readBriefs, withBriefs, type Video } from '../src/lib/media';
+// Daily brief pages: reading a story file into the words said and the card numbers.
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { readStory, datesWithStory, longDate, type BriefEntry } from '../src/lib/briefs';
 
-const reel = (x: string) => `https://www.instagram.com/reel/${x}/`;
-const entry = { id: 'brief-1225g', date: '2026-12-25', title: 'Global Brief', url: reel('AAA'), account: 'sixxab_money', thumb: 'https://media.example.com/a.jpg' };
+test('readStory joins the spoken words and keeps only number cards', () => {
+  const s = readStory({ footer: 'Educational, not financial advice', stage_now: 'The lower high', lines: [{ words: [{ w: "I'm" }, { w: 'Sunil.' }] }, { words: [{ w: 'Nifty' }, { w: 'slipped.' }] }], cards: [{ kind: 'card', role: 'US close', big: 'S&P 500 7,331 · −0.8%', rows: ['Third straight losing day'] }, { kind: 'radar', items: [] }] });
+  assert.ok(s);
+  assert.equal(s.said, "I'm Sunil. Nifty slipped.");
+  assert.equal(s.cards.length, 1);
+  assert.equal(s.cards[0].big, 'S&P 500 7,331 · −0.8%');
+  assert.equal(s.stage, 'The lower high');
+});
 
-describe('posted briefs', () => {
-  it('reads complete entries and skips broken or unexpected ones', () => {
-    const out = readBriefs([entry, { ...entry, url: 'https://evil.example/x' }, { ...entry, url: 'javascript:alert(1)' }, { ...entry, date: 'soon' }, null, {}]);
-    expect(out.length).toBe(1);
-    expect(out[0]!.topics.includes('daily-brief')).toBe(true);
-    expect(readBriefs([{ ...entry, thumb: "https://a.b/x.jpg') bad" }])[0]!.thumb).toBe(null);
-    expect(readBriefs({ not: 'a list' }).length).toBe(0);
-  });
-  it('adds new briefs once and keeps what the site already has', () => {
-    const old: Video = { id: 'brief-1216', url: reel('OLD'), title: 'Old', date: '2026-12-16', topics: ['daily-brief'], account: 'sixxab_money' };
-    const list = withBriefs([old], readBriefs([entry, { ...entry, id: 'other-id', url: reel('OLD') }, { ...entry, id: 'brief-1216', url: reel('BBB') }]));
-    expect(list.map((v) => v.id).join()).toBe('brief-1225g,brief-1216');
-  });
-  it('recognises a brief the site has under another tag', () => {
-    const tagged = { id: 'brief-1225g', url: reel('AAA'), title: 'Global Brief', date: '2026-12-25', topics: ['global-brief', 'markets'], account: 'sixxab_money' } as unknown as Video;
-    const list = withBriefs([tagged], readBriefs([entry]));
-    expect(list.length).toBe(1);
-    expect(list[0]!.topics.includes('daily-brief')).toBe(true);
-  });
+test('readStory returns null for an empty or broken file', () => {
+  assert.equal(readStory(null), null);
+  assert.equal(readStory({ lines: [], cards: [] }), null);
+});
+
+test('only dates with a story file are listed for the sitemap', () => {
+  const b = (id: string, date: string, story: string | null) => ({ id, date, story, url: '', title: '', topics: [], account: 'sixxab_money', thumb: null, kind: null }) as unknown as BriefEntry;
+  assert.deepEqual(datesWithStory([b('a', '2026-12-31', 'daily-brief/g-1231/story.json'), b('b', '2026-12-02', null), b('c', '2026-12-31', null)]), ['2026-12-31']);
+});
+
+test('longDate reads the date without a time zone shift', () => {
+  assert.equal(longDate('2026-12-31'), 'Thursday, December 31, 2026');
 });
